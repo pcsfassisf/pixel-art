@@ -1,0 +1,2789 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Generador de Models Pixel Art</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+            background-color: #f8fafc;
+            height: 100vh;
+            height: 100dvh;
+        }
+        .font-rounded-title {
+            font-family: 'Nunito', sans-serif;
+        }
+        #workspace-container {
+            touch-action: manipulation;
+            background-color: #f8fafc;
+        }
+        .grid-canvas {
+            touch-action: none;
+            background-color: #ffffff;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="w-screen flex flex-col text-slate-800">
+
+    <!-- Capçalera institucional del centre -->
+    <header class="bg-[#4338CA] text-white px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3 z-30 shadow-md shrink-0">
+        <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+            <div class="w-9 h-9 sm:w-12 sm:h-12 bg-white rounded-xl p-1 flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+                <img 
+                    src="./Logotip%20SFa.png" 
+                    alt="Logotip CC Sant Francesc d'Assís - Ferreries" 
+                    class="w-full h-full object-contain"
+                    onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2216%22 fill=%22%23ffffff%22/><text x=%2250%22 y=%2256%22 font-family=%22Georgia,serif%22 font-size=%2244%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%230f172a%22>Sf<tspan fill=%22%232ca0a8%22>a</tspan></text><text x=%2250%22 y=%2282%22 font-family=%22sans-serif%22 font-size=%229.5%22 text-anchor=%22middle%22 fill=%22%23334155%22>CC Sant Francesc</text></svg>';"
+                />
+            </div>
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 id="header-title" class="font-rounded-title text-sm sm:text-xl font-extrabold tracking-tight leading-tight truncate">
+                        Generador de Models Pixel Art
+                    </h1>
+                    <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 border border-white/25 text-indigo-50">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span id="header-badge">Codificació per files (Fitxa A4)</span>
+                    </span>
+                </div>
+                <p class="text-[11px] sm:text-sm text-indigo-100 font-normal truncate">
+                    CC Sant Francesc d'Assís - Ferreries <span id="header-subtitle" class="hidden sm:inline">• Pensament Computacional i Matemàtiques</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Selector d'idioma personalitzat amb banderes SVG -->
+            <div id="lang-dropdown" class="relative">
+                <button id="lang-dropdown-btn" type="button" onclick="toggleLangMenu(event)" aria-label="Idioma / Language" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 focus:outline-none focus:ring-2 focus:ring-white/50 flex items-center gap-1.5 cursor-pointer transition shadow-2xs">
+                    <span id="lang-current-flag" class="inline-flex items-center shrink-0"></span>
+                    <span id="lang-current-code">CA</span>
+                    <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                <div id="lang-dropdown-menu" class="hidden absolute right-0 mt-1.5 w-40 bg-white rounded-xl shadow-xl border border-slate-200 py-1 z-50 text-slate-800 overflow-hidden">
+                </div>
+            </div>
+
+            <button onclick="toggleHelpModal(true)" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition flex items-center gap-1.5 shrink-0 shadow-2xs" title="Ajuda">
+                <span>❓</span> <span id="btn-help-text">Ajuda</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Barra superior del títol del document i mode Pràctica -->
+    <div class="bg-white border-b border-slate-200 px-3 sm:px-6 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-2 z-20 shadow-2xs shrink-0">
+        <div class="flex items-center gap-2 flex-1 max-w-xl min-w-[200px]">
+            <span id="lbl-title" class="text-xs font-bold uppercase tracking-wider text-slate-400 shrink-0">Títol:</span>
+            <input 
+                id="doc-title" 
+                type="text" 
+                placeholder="Escriu el títol del model pixelat..." 
+                class="font-rounded-title w-full px-3 py-1 sm:py-1.5 text-sm sm:text-base font-extrabold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+            />
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-practice-mode" onclick="togglePracticeMode()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition flex items-center gap-1.5 shadow-2xs">
+                <span>🎯</span> <span id="btn-practice-text">Practica a la pantalla</span>
+            </button>
+
+            <button id="btn-check-practice" onclick="checkPracticeResult()" class="hidden px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-2xs">
+                <span>✔️</span> <span id="btn-check-text">Comprova</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Cos principal: Paleta esquerra + Doble Graella Central + Opcions dreta -->
+    <div class="flex-1 flex flex-col sm:flex-row overflow-hidden relative min-h-0">
+        
+        <!-- Paleta esquerra de colors i eines de dibuix -->
+        <aside class="bg-white border-b sm:border-b-0 sm:border-r border-slate-200 p-1.5 sm:p-3 flex sm:flex-col items-center justify-between sm:justify-start gap-1.5 sm:gap-2.5 z-10 overflow-x-auto no-scrollbar sm:overflow-y-auto shrink-0 sm:w-28 shadow-sm">
+            <div id="lbl-tools" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 hidden sm:block">Eines</div>
+            
+            <div class="flex sm:grid sm:grid-cols-2 items-center gap-1 sm:gap-1.5 shrink-0">
+                <button id="tool-brush" onclick="setTool('brush')" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 text-white border border-indigo-700 flex items-center justify-center text-base shadow-2xs transition" title="Pinzell">
+                    🖌️
+                </button>
+                <button id="tool-fill" onclick="setTool('fill')" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 flex items-center justify-center text-base transition" title="Omple zona">
+                    🪣
+                </button>
+                <button id="tool-eraser" onclick="setTool('eraser')" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 flex items-center justify-center text-base transition" title="Goma d'esborrar">
+                    🧽
+                </button>
+                <button id="btn-undo" onclick="undo()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center text-base transition" title="Passa enrere (Ctrl+Z)" disabled>
+                    ↩️
+                </button>
+            </div>
+
+            <div class="h-6 w-px sm:h-px sm:w-full bg-slate-200 mx-0.5 sm:mx-0 shrink-0"></div>
+
+            <div id="lbl-colors" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 hidden sm:block">Colors</div>
+
+            <!-- Paleta de colors bàsics -->
+            <div id="color-palette" class="flex sm:grid sm:grid-cols-2 items-center gap-1.5 sm:gap-2 shrink-0"></div>
+
+            <div class="mt-auto pt-2 border-t border-slate-100 text-[10px] text-slate-400 text-center hidden sm:block leading-tight">
+                <span id="palette-hint">Clica o arrossega per pintar</span>
+            </div>
+        </aside>
+
+        <!-- Àrea central: Doble Graella + Panells opcionals inferiors -->
+        <main id="workspace-container" class="flex-1 relative overflow-auto p-3 sm:p-5 flex flex-col items-center justify-center gap-3 sm:gap-4 min-h-0">
+            
+            <!-- Fila de les dues graelles -->
+            <div id="grids-wrapper" class="flex flex-col lg:flex-row items-center justify-center gap-4 sm:gap-6 shrink-0">
+                <!-- Panell Esquerre (En edició: Dibuix | En pràctica: Model codificat) -->
+                <div id="left-panel-box" class="flex flex-col items-center gap-1.5 shrink-0">
+                    <div class="flex items-center justify-between w-full px-1">
+                        <span id="panel-left-title" class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                            1. Dibuix Pixel Art
+                        </span>
+                        <span id="grid-dim-badge" class="text-[11px] font-semibold text-slate-400">15 × 15</span>
+                    </div>
+                    <div class="p-2 bg-white rounded-2xl border border-slate-200/90 shadow-xs">
+                        <canvas id="left-canvas" class="grid-canvas block rounded-sm"></canvas>
+                    </div>
+                </div>
+
+                <!-- Fletxa indicadora entre les dues graelles -->
+                <div class="hidden lg:flex flex-col items-center justify-center text-slate-300 shrink-0">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 12h14"/>
+                    </svg>
+                    <span id="arrow-model-lbl" class="text-[10px] font-bold uppercase tracking-wider mt-1">Model</span>
+                </div>
+
+                <!-- Panell Dret (En edició: Model codificat | En pràctica: Graella per resoldre) -->
+                <div id="right-panel-box" class="flex flex-col items-center gap-1.5 shrink-0">
+                    <div class="flex items-center justify-between w-full px-1">
+                        <span id="panel-right-title" class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            2. Model codificat
+                        </span>
+                        <span id="panel-right-sub" class="text-[11px] font-semibold text-slate-400">Automàtic</span>
+                    </div>
+                    <div class="p-2 bg-white rounded-2xl border border-slate-200/90 shadow-xs">
+                        <canvas id="right-canvas" class="grid-canvas block rounded-sm"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panell opcional: Llegenda de colors + Comptador de quadrats -->
+            <div id="bottom-info-bar" class="hidden w-full max-w-4xl flex-col sm:flex-row items-stretch justify-center gap-3 shrink-0">
+                <!-- Llegenda de colors (codi de lletra per a impressió B/N) -->
+                <div id="legend-panel" class="hidden flex-1 bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 shadow-2xs">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center justify-between">
+                        <span id="legend-panel-title">🏷️ Llegenda de colors</span>
+                        <span id="legend-panel-sub" class="text-[10px] font-medium text-slate-400">Codi B/N</span>
+                    </div>
+                    <div id="legend-items-list" class="flex flex-wrap items-center gap-1.5"></div>
+                </div>
+
+                <!-- Comptador de quadrats -->
+                <div id="counter-panel" class="hidden flex-1 bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 shadow-2xs">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center justify-between">
+                        <span id="counter-panel-title">📊 Comptador de quadrats</span>
+                        <span id="counter-total-badge" class="text-[11px] font-bold text-indigo-600">0 / 225</span>
+                    </div>
+                    <div id="counter-items-list" class="flex flex-wrap items-center gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- Missatge Toast -->
+            <div id="toast" class="fixed bottom-12 sm:bottom-14 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap">
+            </div>
+        </main>
+
+        <!-- Barra lateral dreta d'opcions -->
+        <aside class="bg-white border-t sm:border-t-0 sm:border-l border-slate-200 p-1.5 sm:p-3 flex sm:flex-col items-center sm:items-stretch justify-start gap-1.5 sm:gap-2 z-10 overflow-x-auto no-scrollbar sm:overflow-y-auto shrink-0 sm:w-52 shadow-sm">
+            <div id="sec-grid" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 hidden sm:block text-center">Graella</div>
+
+            <!-- Selector de mida -->
+            <div class="flex flex-col gap-1 shrink-0">
+                <label id="lbl-size" for="grid-size-select" class="text-[11px] font-semibold text-slate-500 hidden sm:block">Mida (Columnes × Files)</label>
+                <select id="grid-size-select" onchange="changeGridSize(this.value)" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-50 text-slate-700 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                    <option value="10x10">10 × 10 (Inicial)</option>
+                    <option value="12x12">12 × 12 (Fàcil)</option>
+                    <option value="15x15" selected>15 × 15 (Mitjà)</option>
+                    <option value="20x20">20 × 20 (Avançat)</option>
+                    <option value="30x30">30 × 30 (Expert)</option>
+                </select>
+            </div>
+
+            <!-- Desplaçar dibuix -->
+            <div id="shift-controls-box" class="flex items-center justify-between gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 shrink-0">
+                <span id="lbl-shift" class="text-[11px] font-semibold text-slate-600 hidden sm:inline">Mou dibuix:</span>
+                <div class="flex items-center gap-0.5">
+                    <button type="button" onclick="shiftDrawing(0, -1)" class="w-6 h-6 rounded bg-white hover:bg-indigo-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center transition" title="Amunt">↑</button>
+                    <button type="button" onclick="shiftDrawing(0, 1)" class="w-6 h-6 rounded bg-white hover:bg-indigo-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center transition" title="Avall">↓</button>
+                    <button type="button" onclick="shiftDrawing(-1, 0)" class="w-6 h-6 rounded bg-white hover:bg-indigo-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center transition" title="Esquerra">←</button>
+                    <button type="button" onclick="shiftDrawing(1, 0)" class="w-6 h-6 rounded bg-white hover:bg-indigo-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center transition" title="Dreta">→</button>
+                </div>
+            </div>
+
+            <!-- Mode Simetria -->
+            <button id="btn-mirror" onclick="toggleMirror()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0">
+                <span>🪞</span> <span id="mirror-label">Simetria: OFF</span>
+            </button>
+
+            <!-- Coordenades guia -->
+            <button id="btn-coords" onclick="toggleCoords()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0">
+                <span>🔢</span> <span id="coords-label">Files/Cols: OFF</span>
+            </button>
+
+            <!-- Opcions didàctiques: Llegenda i Comptador -->
+            <button id="btn-legend" onclick="toggleLegend()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0">
+                <span>🏷️</span> <span id="legend-label">Llegenda: OFF</span>
+            </button>
+
+            <button id="btn-counter" onclick="toggleCounter()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0">
+                <span>📊</span> <span id="counter-label">Comptador: OFF</span>
+            </button>
+
+            <div class="h-5 w-px sm:h-px sm:w-full bg-slate-200 mx-0.5 sm:mx-0 sm:my-0.5 shrink-0"></div>
+
+            <!-- Importar dibuix a Pixel Art -->
+            <div id="sec-import" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 hidden sm:block text-center">Importa imatge</div>
+            <input type="file" id="image-upload-input" accept="image/*" class="hidden" onchange="handleImageFileSelect(event)">
+            <button id="btn-upload-img" onclick="triggerImageUpload()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0">
+                <span>🖼️</span> <span id="btn-upload-text">Puja dibuix</span>
+            </button>
+
+            <div class="h-5 w-px sm:h-px sm:w-full bg-slate-200 mx-0.5 sm:mx-0 sm:my-0.5 shrink-0"></div>
+
+            <!-- Accions de neteja -->
+            <button id="btn-clear" onclick="openConfirmModal('clear')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0">
+                <span>🗑️</span> <span id="btn-clear-text">Esborra dibuix</span>
+            </button>
+
+            <button id="btn-reset" onclick="openConfirmModal('reset')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0">
+                <span>🔄</span> <span id="btn-reset-text">Comença de nou</span>
+            </button>
+
+            <div class="h-5 w-px sm:h-px sm:w-full bg-slate-200 mx-0.5 sm:mx-0 sm:my-0.5 shrink-0"></div>
+
+            <div id="sec-export" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 hidden sm:block text-center">Exporta Fitxa (A4)</div>
+
+            <!-- Exportar Fitxa per a l'alumnat -->
+            <button id="btn-export-sheet" onclick="exportWorksheetPNG()" class="px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
+                <span>📄</span> <span id="btn-sheet-text">Fitxa Alumne (PNG)</span>
+            </button>
+
+            <!-- Exportar Solució -->
+            <button id="btn-export-sol" onclick="exportSolutionPNG()" class="px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
+                <span>✅</span> <span id="btn-sol-text">Solució (PNG)</span>
+            </button>
+        </aside>
+    </div>
+
+    <!-- Peu de pàgina institucional -->
+    <footer class="bg-white border-t border-slate-200 px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600 z-20 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-teal-600 shrink-0"></span>
+            <span class="truncate">
+                <strong class="font-bold text-slate-900">Damià Rotger Florit</strong> per a 
+                <strong class="font-bold text-slate-900">CC Sant Francesc d'Assís - Ferreries</strong>
+            </span>
+            <span class="text-slate-300 hidden md:inline">|</span>
+            <span id="footer-app-name" class="text-slate-500 hidden md:inline">Generador de Models Pixel Art</span>
+        </div>
+
+        <div class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 font-semibold text-[10px] sm:text-[11px] shrink-0">
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M10 9.5a2.5 2.5 0 1 0 0 5M15.5 9.5a2.5 2.5 0 1 0 0 5"/>
+            </svg>
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="8" r="1.5" fill="currentColor"/>
+                <path d="M9.5 12.5h5v4h-1.5v3h-2v-3H9.5z"/>
+            </svg>
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6.5v11M5 5l14 14"/>
+            </svg>
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 7a5 5 0 1 1-4.5 2.8"/>
+                <polyline points="7.5 6.5 7.5 10 11 10"/>
+            </svg>
+            <span>CC BY-NC-SA 4.0</span>
+        </div>
+    </footer>
+
+    <!-- Finestra modal d'Importació d'Imatge -->
+    <div id="import-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-6" onclick="if(event.target === this) closeImportModal()">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="bg-[#4338CA] text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-lg">🖼️</span>
+                    <h2 id="import-modal-title" class="font-rounded-title text-lg sm:text-xl font-extrabold">Converteix un dibuix a Pixel Art</h2>
+                </div>
+                <button onclick="closeImportModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold transition">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                    <div class="flex flex-col items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <span id="import-orig-lbl" class="text-xs font-bold uppercase tracking-wider text-slate-500">Imatge original</span>
+                        <div class="w-44 h-44 flex items-center justify-center bg-white rounded-lg border border-slate-200 overflow-hidden p-1">
+                            <img id="import-orig-preview" alt="Imatge original" class="max-w-full max-h-full object-contain" />
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center gap-1.5 bg-indigo-50/50 border border-indigo-200 rounded-xl p-3">
+                        <span id="import-prev-lbl" class="text-xs font-bold uppercase tracking-wider text-indigo-700">Resultat Pixel Art</span>
+                        <div class="w-44 h-44 flex items-center justify-center bg-white rounded-lg border border-indigo-200 overflow-hidden p-1">
+                            <canvas id="import-preview-canvas" class="max-w-full max-h-full"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-3 text-xs sm:text-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="flex justify-between font-semibold text-slate-700 mb-1">
+                                <span id="import-max-colors-lbl">Màxim de colors</span>
+                                <span id="import-max-colors-val" class="text-indigo-600 font-bold">5 colors</span>
+                            </label>
+                            <input type="range" id="import-max-colors" min="1" max="10" value="5" class="w-full accent-indigo-600 cursor-pointer" oninput="updateImportPreview()">
+                            <p id="import-max-colors-hint" class="text-[11px] text-slate-400 mt-0.5">Redueix colors perquè sigui fàcil de pintar</p>
+                        </div>
+
+                        <div>
+                            <label class="flex justify-between font-semibold text-slate-700 mb-1">
+                                <span id="import-white-thresh-lbl">Neteja fons clar</span>
+                                <span id="import-white-thresh-val" class="text-indigo-600 font-bold">220</span>
+                            </label>
+                            <input type="range" id="import-white-thresh" min="150" max="252" value="220" class="w-full accent-indigo-600 cursor-pointer" oninput="updateImportPreview()">
+                            <p id="import-white-thresh-hint" class="text-[11px] text-slate-400 mt-0.5">Converteix els fons clars en quadrats blancs</p>
+                        </div>
+
+                        <div>
+                            <label class="flex justify-between font-semibold text-slate-700 mb-1">
+                                <span id="import-outline-lbl">Reforç de contorns</span>
+                                <span id="import-outline-val" class="text-indigo-600 font-bold">Normal</span>
+                            </label>
+                            <input type="range" id="import-outline-boost" min="0" max="3" value="2" class="w-full accent-indigo-600 cursor-pointer" oninput="updateImportPreview()">
+                            <p id="import-outline-hint" class="text-[11px] text-slate-400 mt-0.5">Preserva les línies negres fines</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
+                        <div class="flex flex-wrap items-center gap-4">
+                            <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+                                <input type="checkbox" id="import-auto-crop" checked class="rounded accent-indigo-600 w-4 h-4" onchange="updateImportPreview()">
+                                <span id="import-auto-crop-lbl">Retalla marges buits automàticament</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+                                <input type="checkbox" id="import-fit-contain" checked class="rounded accent-indigo-600 w-4 h-4" onchange="updateImportPreview()">
+                                <span id="import-fit-contain-lbl">Ajusta sense deformar (respecta proporcions)</span>
+                            </label>
+                        </div>
+                        <button id="import-change-img-btn" type="button" onclick="triggerImageUpload()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">
+                            Canvia d'imatge...
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2 shrink-0">
+                <button id="import-cancel-btn" onclick="closeImportModal()" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                    Cancel·la
+                </button>
+                <button id="import-apply-btn" onclick="applyImportedImage()" class="px-4 py-1.5 rounded-lg bg-[#4338CA] hover:bg-indigo-800 text-white text-xs sm:text-sm font-bold transition shadow-xs">
+                    ✅ Aplica a la graella
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finestra modal d'Ajuda -->
+    <div id="help-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-6" onclick="if(event.target === this) toggleHelpModal(false)">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="bg-[#4338CA] text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-lg">❓</span>
+                    <h2 id="help-modal-title" class="font-rounded-title text-lg sm:text-xl font-extrabold">Ajuda i funcionament</h2>
+                </div>
+                <button onclick="toggleHelpModal(false)" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold transition">
+                    ✕
+                </button>
+            </div>
+
+            <div id="help-modal-body" class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            </div>
+
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+                <button id="help-modal-ok" onclick="toggleHelpModal(false)" class="px-4 py-1.5 rounded-lg bg-[#4338CA] hover:bg-indigo-800 text-white text-xs sm:text-sm font-bold transition">
+                    Entesos
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finestra modal de confirmació -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="if(event.target === this) closeConfirmModal()">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full overflow-hidden">
+            <div class="p-5 space-y-2.5">
+                <div class="flex items-center gap-2.5">
+                    <span id="confirm-icon" class="text-xl">🗑️</span>
+                    <h3 id="confirm-title" class="font-rounded-title text-lg font-extrabold text-slate-900">Esborrar tot el dibuix?</h3>
+                </div>
+                <p id="confirm-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Es buidaran tots els quadrats de la graella, però es mantindrà el títol i la mida actual.
+                </p>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+                <button id="confirm-cancel-btn" onclick="closeConfirmModal()" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                    Cancel·la
+                </button>
+                <button id="confirm-action-btn" onclick="executeConfirmAction()" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition">
+                    Sí, esborra-ho
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DICCIONARI MULTIIDIOMA (CA, ES, EN, GL, EU) ---
+        const TRANSLATIONS = {
+            ca: {
+                pageTitle: "Generador de Models Pixel Art",
+                headerTitle: "Generador de Models Pixel Art",
+                headerBadge: "Codificació per files (Fitxa A4)",
+                headerSubtitle: "• Pensament Computacional i Matemàtiques",
+                btnHelp: "Ajuda",
+                lblTitle: "Títol:",
+                titlePlaceholder: "Escriu el títol del model pixelat...",
+                btnPracticeStart: "Practica a la pantalla",
+                btnPracticeExit: "Torna a l'editor",
+                btnCheck: "Comprova",
+                lblTools: "Eines",
+                toolBrush: "Pinzell (pinta quadrats)",
+                toolFill: "Galleda (omple una zona del mateix color)",
+                toolEraser: "Goma d'esborrar (deixa el quadrat blanc)",
+                toolUndo: "Passa enrere (Ctrl+Z)",
+                lblColors: "Colors",
+                customColorTitle: "Tria un color personalitzat",
+                paletteHint: "Clica o arrossega per pintar",
+                panelDrawTitle: "1. Dibuix Pixel Art",
+                panelCodeTitle: "2. Model codificat",
+                panelCodeSub: "Automàtic",
+                practiceLeftTitle: "1. Segueix el model codificat",
+                practiceRightTitle: "2. Pinta el teu dibuix",
+                practiceRightSub: "Resol la graella",
+                arrowModel: "Model",
+                arrowSolve: "Resol",
+                secGrid: "Graella",
+                lblSize: "Mida (Columnes × Files)",
+                lblShift: "Mou dibuix:",
+                sizeOptions: {
+                    "10x10": "10 × 10 (Inicial)",
+                    "12x12": "12 × 12 (Fàcil)",
+                    "15x15": "15 × 15 (Mitjà)",
+                    "20x20": "20 × 20 (Avançat)",
+                    "30x30": "30 × 30 (Expert)"
+                },
+                mirrorOn: "Simetria: ON",
+                mirrorOff: "Simetria: OFF",
+                mirrorTitle: "Activa/desactiva el dibuix simètric horitzontal",
+                coordsOn: "Files/Cols: ON",
+                coordsOff: "Files/Cols: OFF",
+                coordsTitle: "Mostra números de fila i lletres de columna",
+                legendOn: "Llegenda: ON",
+                legendOff: "Llegenda: OFF",
+                legendTitle: "Mostra la llegenda de colors amb codis per imprimir en B/N",
+                counterOn: "Comptador: ON",
+                counterOff: "Comptador: OFF",
+                counterTitle: "Mostra el recompte de quadrats i fraccions de cada color",
+                legendPanelTitle: "🏷️ Llegenda de colors",
+                legendPanelSub: "Codi per a B/N",
+                counterPanelTitle: "📊 Comptador de quadrats",
+                counterEmpty: "Pinta algun quadrat per veure el recompte",
+                legendEmpty: "Encara no hi ha colors al dibuix",
+                btnClear: "Esborra dibuix",
+                btnClearTitle: "Buida tots els quadrats de la graella",
+                btnReset: "Comença de nou",
+                btnResetTitle: "Esborra el dibuix, el títol i restableix les opcions",
+                secImport: "Importa imatge",
+                btnUpload: "Puja dibuix",
+                btnUploadTitle: "Puja un dibuix o imatge per convertir-lo en Pixel Art",
+                secExport: "Exporta Fitxa (A4)",
+                btnSheet: "Fitxa Alumne (PNG)",
+                btnSheetTitle: "Descarrega la fitxa per a l'alumnat (Model codificat + Graella buida)",
+                btnSol: "Solució (PNG)",
+                btnSolTitle: "Descarrega la fitxa amb el dibuix resolt i el model",
+                footerFor: "per a",
+                colors: ["Negre", "Vermell", "Blau", "Groc", "Verd", "Taronja", "Lila", "Rosa", "Blau cel", "Marró", "Gris", "Verd fosc"],
+                colorCodes: ["N", "V", "B", "G", "Vd", "T", "L", "R", "Bc", "M", "Gr", "Vf"],
+                toastNoUndo: "No hi ha cap acció per desfer",
+                toastUndoOk: "Passa enrere aplicada",
+                toastSizeChanged: (c, r) => `Mida canviada a ${c} × ${r}`,
+                toastCleared: "S'ha esborrat el dibuix",
+                toastReset: "Aplicació reiniciada",
+                toastSheetExported: "Fitxa per a l'alumnat (PNG A4) descarregada!",
+                toastSolExported: "Fitxa solució (PNG A4) descarregada!",
+                toastImgError: "No s'ha pogut llegir aquesta imatge",
+                toastImgApplied: "Dibuix convertit a Pixel Art! Pots retocar-lo si cal.",
+                toastPracticeEmpty: "Crea o puja primer un dibuix per poder practicar!",
+                toastPracticeOn: "Mode pràctica activat! Pinta la graella de la dreta seguint els codis.",
+                toastPracticeOff: "Has tornat al mode editor.",
+                toastPracticePerfect: "🎉 Enhorabona! Has completat el dibuix sense cap error!",
+                toastPracticeErrors: (n) => `Encara hi ha ${n} ${n === 1 ? 'quadrat diferent' : 'quadrats diferents'} (marcats en vermell).`,
+                confirmClearTitle: "Esborrar tot el dibuix?",
+                confirmClearDesc: "Es buidaran tots els quadrats de la graella, però es mantindrà el títol i la mida actual.",
+                confirmClearBtn: "Sí, esborra dibuix",
+                confirmResetTitle: "Començar de nou?",
+                confirmResetDesc: "Es buidarà la graella, el títol i es restabliran totes les opcions per defecte.",
+                confirmResetBtn: "Sí, comença de nou",
+                cancelBtn: "Cancel·la",
+                exportNameLine: "Nom: _______________________________________",
+                exportDateLine: "Data: ____ / ____ / ______",
+                fileSuffixSheet: "fitxa",
+                fileSuffixSol: "solucio",
+                importModalTitle: "Converteix un dibuix a Pixel Art",
+                importOrigLbl: "Imatge original",
+                importPrevLbl: "Resultat Pixel Art",
+                importMaxColorsLbl: "Màxim de colors",
+                importColorUnit: (n) => `${n} ${n === 1 ? 'color' : 'colors'}`,
+                importMaxColorsHint: "Redueix colors perquè sigui fàcil de pintar",
+                importWhiteThreshLbl: "Neteja fons clar",
+                importWhiteThreshHint: "Converteix els fons clars en quadrats blancs",
+                importOutlineLbl: "Reforç de contorns",
+                importOutlineLevels: ["Cap", "Suau", "Normal", "Fort"],
+                importOutlineHint: "Preserva les línies negres fines",
+                importAutoCropLbl: "Retalla marges buits automàticament",
+                importFitContainLbl: "Ajusta sense deformar (respecta proporcions)",
+                importChangeImgBtn: "Canvia d'imatge...",
+                importApplyBtn: "✅ Aplica a la graella",
+                helpModalTitle: "Ajuda i funcionament",
+                helpModalOk: "Entesos",
+                helpHtml: `
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                        <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>🎨</span> Com crear el teu model pixelat
+                        </h3>
+                        <ul class="space-y-1.5 list-disc pl-5">
+                            <li><strong>Pinta a la graella esquerra:</strong> Selecciona un color a la barra lateral i fes clic o arrossega el dit/ratolí pels quadrats.</li>
+                            <li><strong>Eines ràpides i desplaçament:</strong> Utilitza el <strong>pinzell 🖌️</strong>, la <strong>galleda 🪣</strong>, la <strong>goma 🧽</strong>, <strong>passa enrere ↩️</strong> (<kbd class="px-1 bg-white border border-slate-300 rounded text-[11px]">Ctrl+Z</kbd>) o les fletxes <strong>↑ ↓ ← →</strong> per moure el dibuix.</li>
+                            <li><strong>Puja un dibuix 🖼️:</strong> Importa qualsevol imatge i transforma-la automàticament en Pixel Art.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                        <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>🎯</span> Practica a la pantalla i opcions d'aula
+                        </h3>
+                        <ul class="space-y-1.5 list-disc pl-5">
+                            <li><strong>Practica a la pantalla 🎯:</strong> Amaga el dibuix original perquè l'alumnat el resolgui directament a la PDI o tauleta i premi <strong>Comprova</strong>.</li>
+                            <li><strong>Llegenda 🏷️ i Comptador 📊:</strong> Activa la llegenda amb codis de lletra (ideal per imprimir en blanc i negre) o el recompte de quadrats i fraccions.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
+                        <h3 class="font-rounded-title font-extrabold text-emerald-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>📄</span> Exportar Fitxa Alumne i Solució (A4)
+                        </h3>
+                        <p>Prem <strong>Fitxa Alumne (PNG)</strong> per obtenir un full A4 horitzontal llest per imprimir amb el <strong>model codificat a l'esquerra</strong> i la <strong>graella buida a la dreta</strong> (incloent la llegenda si està activada).</p>
+                    </div>
+                `
+            },
+            es: {
+                pageTitle: "Generador de Modelos Pixel Art",
+                headerTitle: "Generador de Modelos Pixel Art",
+                headerBadge: "Codificación por filas (Ficha A4)",
+                headerSubtitle: "• Pensamiento Computacional y Matemáticas",
+                btnHelp: "Ayuda",
+                lblTitle: "Título:",
+                titlePlaceholder: "Escribe el título del modelo pixelado...",
+                btnPracticeStart: "Practica en pantalla",
+                btnPracticeExit: "Volver al editor",
+                btnCheck: "Comprobar",
+                lblTools: "Herramientas",
+                toolBrush: "Pincel (pinta cuadrados)",
+                toolFill: "Cubo (rellena una zona del mismo color)",
+                toolEraser: "Goma de borrar (deja el cuadrado blanco)",
+                toolUndo: "Paso atrás (Ctrl+Z)",
+                lblColors: "Colores",
+                customColorTitle: "Elige un color personalizado",
+                paletteHint: "Haz clic o arrastra para pintar",
+                panelDrawTitle: "1. Dibujo Pixel Art",
+                panelCodeTitle: "2. Modelo codificado",
+                panelCodeSub: "Automático",
+                practiceLeftTitle: "1. Sigue el modelo codificado",
+                practiceRightTitle: "2. Pinta tu dibujo",
+                practiceRightSub: "Resuelve la cuadrícula",
+                arrowModel: "Modelo",
+                arrowSolve: "Resuelve",
+                secGrid: "Cuadrícula",
+                lblSize: "Tamaño (Columnas × Filas)",
+                lblShift: "Mover dibujo:",
+                sizeOptions: {
+                    "10x10": "10 × 10 (Inicial)",
+                    "12x12": "12 × 12 (Fácil)",
+                    "15x15": "15 × 15 (Medio)",
+                    "20x20": "20 × 20 (Avanzado)",
+                    "30x30": "30 × 30 (Experto)"
+                },
+                mirrorOn: "Simetría: ON",
+                mirrorOff: "Simetría: OFF",
+                mirrorTitle: "Activa/desactiva el dibujo simétrico horizontal",
+                coordsOn: "Filas/Cols: ON",
+                coordsOff: "Filas/Cols: OFF",
+                coordsTitle: "Muestra números de fila y letras de columna",
+                legendOn: "Leyenda: ON",
+                legendOff: "Leyenda: OFF",
+                legendTitle: "Muestra la leyenda de colores con códigos para imprimir en B/N",
+                counterOn: "Contador: ON",
+                counterOff: "Contador: OFF",
+                counterTitle: "Muestra el recuento de cuadrados y fracciones de cada color",
+                legendPanelTitle: "🏷️ Leyenda de colores",
+                legendPanelSub: "Código para B/N",
+                counterPanelTitle: "📊 Contador de cuadrados",
+                counterEmpty: "Pinta algún cuadrado para ver el recuento",
+                legendEmpty: "Aún no hay colores en el dibujo",
+                btnClear: "Borrar dibujo",
+                btnClearTitle: "Vacía todos los cuadrados de la cuadrícula",
+                btnReset: "Empezar de nuevo",
+                btnResetTitle: "Borra el dibujo, el título y restablece las opciones",
+                secImport: "Importar imagen",
+                btnUpload: "Subir dibujo",
+                btnUploadTitle: "Sube un dibujo o imagen para convertirlo en Pixel Art",
+                secExport: "Exportar Ficha (A4)",
+                btnSheet: "Ficha Alumno (PNG)",
+                btnSheetTitle: "Descarga la ficha para el alumnado (Modelo codificado + Cuadrícula vacía)",
+                btnSol: "Solución (PNG)",
+                btnSolTitle: "Descarga la ficha con el dibujo resuelto y el modelo",
+                footerFor: "para",
+                colors: ["Negro", "Rojo", "Azul", "Amarillo", "Verde", "Naranja", "Morado", "Rosa", "Azul cielo", "Marrón", "Gris", "Verde oscuro"],
+                colorCodes: ["N", "R", "A", "Am", "V", "Na", "M", "Ro", "Ac", "Ma", "G", "Vo"],
+                toastNoUndo: "No hay ninguna acción para deshacer",
+                toastUndoOk: "Paso atrás aplicado",
+                toastSizeChanged: (c, r) => `Tamaño cambiado a ${c} × ${r}`,
+                toastCleared: "Se ha borrado el dibujo",
+                toastReset: "Aplicación reiniciada",
+                toastSheetExported: "¡Ficha para el alumnado (PNG A4) descargada!",
+                toastSolExported: "¡Ficha solución (PNG A4) descargada!",
+                toastImgError: "No se ha podido leer esta imagen",
+                toastImgApplied: "¡Dibujo convertido a Pixel Art! Puedes retocarlo si hace falta.",
+                toastPracticeEmpty: "¡Crea o sube primero un dibujo para poder practicar!",
+                toastPracticeOn: "¡Modo práctica activado! Pinta la cuadrícula derecha siguiendo los códigos.",
+                toastPracticeOff: "Has vuelto al modo editor.",
+                toastPracticePerfect: "🎉 ¡Enhorabuena! ¡Has completado el dibujo sin ningún error!",
+                toastPracticeErrors: (n) => `Aún hay ${n} ${n === 1 ? 'cuadrado diferente' : 'cuadrados diferentes'} (marcados en rojo).`,
+                confirmClearTitle: "¿Borrar todo el dibujo?",
+                confirmClearDesc: "Se vaciarán todos los cuadrados de la cuadrícula, pero se mantendrá el título y el tamaño actual.",
+                confirmClearBtn: "Sí, borrar dibujo",
+                confirmResetTitle: "¿Empezar de nuevo?",
+                confirmResetDesc: "Se vaciará la cuadrícula, el título y se restablecerán todas las opciones por defecto.",
+                confirmResetBtn: "Sí, empezar de nuevo",
+                cancelBtn: "Cancelar",
+                exportNameLine: "Nombre: _____________________________________",
+                exportDateLine: "Fecha: ____ / ____ / ______",
+                fileSuffixSheet: "ficha",
+                fileSuffixSol: "solucion",
+                importModalTitle: "Convierte un dibujo a Pixel Art",
+                importOrigLbl: "Imagen original",
+                importPrevLbl: "Resultado Pixel Art",
+                importMaxColorsLbl: "Máximo de colores",
+                importColorUnit: (n) => `${n} ${n === 1 ? 'color' : 'colores'}`,
+                importMaxColorsHint: "Reduce colores para que sea fácil de pintar",
+                importWhiteThreshLbl: "Limpieza fondo claro",
+                importWhiteThreshHint: "Convierte los fondos claros en cuadrados blancos",
+                importOutlineLbl: "Refuerzo de contornos",
+                importOutlineLevels: ["Ninguno", "Suave", "Normal", "Fuerte"],
+                importOutlineHint: "Preserva las líneas negras finas",
+                importAutoCropLbl: "Recortar márgenes vacíos automáticamente",
+                importFitContainLbl: "Ajustar sin deformar (respeta proporciones)",
+                importChangeImgBtn: "Cambiar de imagen...",
+                importApplyBtn: "✅ Aplicar a la cuadrícula",
+                helpModalTitle: "Ayuda y funcionamiento",
+                helpModalOk: "Entendido",
+                helpHtml: `
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                        <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>🎨</span> Cómo crear tu modelo pixelado
+                        </h3>
+                        <ul class="space-y-1.5 list-disc pl-5">
+                            <li><strong>Pinta en la cuadrícula izquierda:</strong> Selecciona un color en la barra lateral y haz clic o arrastra el ratón/dedo por los cuadrados.</li>
+                            <li><strong>Herramientas y desplazamiento:</strong> Usa el <strong>pincel 🖌️</strong>, el <strong>cubo 🪣</strong>, la <strong>goma 🧽</strong>, <strong>paso atrás ↩️</strong> (<kbd class="px-1 bg-white border border-slate-300 rounded text-[11px]">Ctrl+Z</kbd>) o las flechas <strong>↑ ↓ ← →</strong> para mover el dibujo.</li>
+                            <li><strong>Subir un dibujo 🖼️:</strong> Importa cualquier imagen y transfórmala automáticamente en Pixel Art.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                        <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>🎯</span> Practica en pantalla y opciones de aula
+                        </h3>
+                        <ul class="space-y-1.5 list-disc pl-5">
+                            <li><strong>Practica en pantalla 🎯:</strong> Oculta el dibujo original para que el alumnado lo resuelva directamente en la pizarra digital o tableta y pulse <strong>Comprobar</strong>.</li>
+                            <li><strong>Leyenda 🏷️ y Contador 📊:</strong> Activa la leyenda con códigos de letra (ideal para imprimir en blanco y negro) o el recuento de cuadrados y fracciones.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
+                        <h3 class="font-rounded-title font-extrabold text-emerald-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>📄</span> Exportar Ficha Alumno y Solución (A4)
+                        </h3>
+                        <p>Pulsa <strong>Ficha Alumno (PNG)</strong> para obtener una hoja A4 horizontal lista para imprimir con el <strong>modelo codificado a la izquierda</strong> y la <strong>cuadrícula vacía a la derecha</strong> (incluyendo la leyenda si está activada).</p>
+                    </div>
+                `
+            },
+            en: {
+                pageTitle: "Pixel Art Pattern Generator",
+                headerTitle: "Pixel Art Pattern Generator",
+                headerBadge: "Row Encoding (A4 Worksheet)",
+                headerSubtitle: "• Computational Thinking & Mathematics",
+                btnHelp: "Help",
+                lblTitle: "Title:",
+                titlePlaceholder: "Enter the pixel art pattern title...",
+                btnPracticeStart: "Practice on screen",
+                btnPracticeExit: "Back to editor",
+                btnCheck: "Check",
+                lblTools: "Tools",
+                toolBrush: "Brush (paint squares)",
+                toolFill: "Bucket (fill an area of the same color)",
+                toolEraser: "Eraser (clear square to white)",
+                toolUndo: "Undo (Ctrl+Z)",
+                lblColors: "Colors",
+                customColorTitle: "Pick a custom color",
+                paletteHint: "Click or drag to paint",
+                panelDrawTitle: "1. Pixel Art Drawing",
+                panelCodeTitle: "2. Encoded Model",
+                panelCodeSub: "Automatic",
+                practiceLeftTitle: "1. Follow the encoded model",
+                practiceRightTitle: "2. Paint your drawing",
+                practiceRightSub: "Solve the grid",
+                arrowModel: "Model",
+                arrowSolve: "Solve",
+                secGrid: "Grid",
+                lblSize: "Size (Columns × Rows)",
+                lblShift: "Shift drawing:",
+                sizeOptions: {
+                    "10x10": "10 × 10 (Starter)",
+                    "12x12": "12 × 12 (Easy)",
+                    "15x15": "15 × 15 (Medium)",
+                    "20x20": "20 × 20 (Advanced)",
+                    "30x30": "30 × 30 (Expert)"
+                },
+                mirrorOn: "Symmetry: ON",
+                mirrorOff: "Symmetry: OFF",
+                mirrorTitle: "Toggle horizontal symmetrical drawing",
+                coordsOn: "Rows/Cols: ON",
+                coordsOff: "Rows/Cols: OFF",
+                coordsTitle: "Show row numbers and column letters",
+                legendOn: "Legend: ON",
+                legendOff: "Legend: OFF",
+                legendTitle: "Show color legend with letter codes for B&W printing",
+                counterOn: "Counter: ON",
+                counterOff: "Counter: OFF",
+                counterTitle: "Show square count and fraction for each color",
+                legendPanelTitle: "🏷️ Color Legend",
+                legendPanelSub: "B&W Code",
+                counterPanelTitle: "📊 Square Counter",
+                counterEmpty: "Paint some squares to see the count",
+                legendEmpty: "No colors in the drawing yet",
+                btnClear: "Clear drawing",
+                btnClearTitle: "Clear all squares on the grid",
+                btnReset: "Start over",
+                btnResetTitle: "Clear drawing, title, and reset all options",
+                secImport: "Import Image",
+                btnUpload: "Upload image",
+                btnUploadTitle: "Upload a drawing or image to convert it into Pixel Art",
+                secExport: "Export Worksheet (A4)",
+                btnSheet: "Student Sheet (PNG)",
+                btnSheetTitle: "Download the student worksheet (Encoded model + Empty grid)",
+                btnSol: "Solution (PNG)",
+                btnSolTitle: "Download the worksheet with the solved drawing and model",
+                footerFor: "for",
+                colors: ["Black", "Red", "Blue", "Yellow", "Green", "Orange", "Purple", "Pink", "Sky Blue", "Brown", "Gray", "Dark Green"],
+                colorCodes: ["Bk", "R", "Bl", "Y", "G", "O", "Pu", "Pk", "Sb", "Br", "Gr", "Dg"],
+                toastNoUndo: "Nothing to undo",
+                toastUndoOk: "Action undone",
+                toastSizeChanged: (c, r) => `Size changed to ${c} × ${r}`,
+                toastCleared: "Drawing cleared",
+                toastReset: "Application reset",
+                toastSheetExported: "Student worksheet (PNG A4) downloaded!",
+                toastSolExported: "Solution sheet (PNG A4) downloaded!",
+                toastImgError: "Could not read this image",
+                toastImgApplied: "Image converted to Pixel Art! Feel free to fine-tune it.",
+                toastPracticeEmpty: "Create or upload a drawing first to practice!",
+                toastPracticeOn: "Practice mode active! Color the right grid following the row codes.",
+                toastPracticeOff: "Returned to editor mode.",
+                toastPracticePerfect: "🎉 Congratulations! You solved the pattern with zero errors!",
+                toastPracticeErrors: (n) => `There are still ${n} ${n === 1 ? 'different square' : 'different squares'} (marked in red).`,
+                confirmClearTitle: "Clear the entire drawing?",
+                confirmClearDesc: "All squares on the grid will be cleared, keeping the current title and size.",
+                confirmClearBtn: "Yes, clear drawing",
+                confirmResetTitle: "Start over?",
+                confirmResetDesc: "This will clear the grid, title, and reset all options to default.",
+                confirmResetBtn: "Yes, start over",
+                cancelBtn: "Cancel",
+                exportNameLine: "Name: ______________________________________",
+                exportDateLine: "Date: ____ / ____ / ______",
+                fileSuffixSheet: "worksheet",
+                fileSuffixSol: "solution",
+                importModalTitle: "Convert an Image to Pixel Art",
+                importOrigLbl: "Original Image",
+                importPrevLbl: "Pixel Art Result",
+                importMaxColorsLbl: "Max colors",
+                importColorUnit: (n) => `${n} ${n === 1 ? 'color' : 'colors'}`,
+                importMaxColorsHint: "Reduce colors to make it easier to color",
+                importWhiteThreshLbl: "Light background cleanup",
+                importWhiteThreshHint: "Turn light backgrounds into blank white squares",
+                importOutlineLbl: "Outline preservation",
+                importOutlineLevels: ["None", "Soft", "Normal", "Strong"],
+                importOutlineHint: "Preserves thin black outlines",
+                importAutoCropLbl: "Auto-crop empty margins",
+                importFitContainLbl: "Fit without stretching (keep aspect ratio)",
+                importChangeImgBtn: "Change image...",
+                importApplyBtn: "✅ Apply to grid",
+                helpModalTitle: "Help & Instructions",
+                helpModalOk: "Got it",
+                helpHtml: `
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                        <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>🎨</span> How to create your pixel pattern
+                        </h3>
+                        <ul class="space-y-1.5 list-disc pl-5">
+                            <li><strong>Paint on the left grid:</strong> Select a color from the sidebar and click or drag across the squares.</li>
+                            <li><strong>Quick tools & shifting:</strong> Use the <strong>brush 🖌️</strong>, <strong>bucket 🪣</strong>, <strong>eraser 🧽</strong>, <strong>undo ↩️</strong> (<kbd class="px-1 bg-white border border-slate-300 rounded text-[11px]">Ctrl+Z</kbd>) or arrows <strong>↑ ↓ ← →</strong> to shift the drawing.</li>
+                            <li><strong>Upload an image 🖼️:</strong> Import any picture and convert it automatically into Pixel Art.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                        <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>🎯</span> Practice on screen & classroom tools
+                        </h3>
+                        <ul class="space-y-1.5 list-disc pl-5">
+                            <li><strong>Practice on screen 🎯:</strong> Hides the original drawing so students can solve it directly on an interactive whiteboard or tablet and click <strong>Check</strong>.</li>
+                            <li><strong>Legend 🏷️ & Counter 📊:</strong> Toggle the letter-coded color legend (great for B&W printing) or the square count and fractions panel.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
+                        <h3 class="font-rounded-title font-extrabold text-emerald-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>📄</span> Export Student Worksheet & Solution (A4)
+                        </h3>
+                        <p>Click <strong>Student Sheet (PNG)</strong> to download a landscape A4 sheet ready to print with the <strong>encoded model on the left</strong> and the <strong>blank grid on the right</strong> (including the legend if enabled).</p>
+                    </div>
+                `
+            },
+            gl: {
+                pageTitle: "Xerador de Modelos Pixel Art",
+                headerTitle: "Xerador de Modelos Pixel Art",
+                headerBadge: "Codificación por filas (Ficha A4)",
+                headerSubtitle: "• Pensamento Computacional e Matemáticas",
+                btnHelp: "Axuda",
+                lblTitle: "Título:",
+                titlePlaceholder: "Escribe o título do modelo pixelado...",
+                btnPracticeStart: "Practica na pantalla",
+                btnPracticeExit: "Volver ao editor",
+                btnCheck: "Comprobar",
+                lblTools: "Ferramentas",
+                toolBrush: "Pincel (pinta cadrados)",
+                toolFill: "Caldeiro (enche unha zona da mesma cor)",
+                toolEraser: "Goma de borrar (deixa o cadrado branco)",
+                toolUndo: "Paso atrás (Ctrl+Z)",
+                lblColors: "Cores",
+                customColorTitle: "Escolle unha cor personalizada",
+                paletteHint: "Fai clic ou arrastra para pintar",
+                panelDrawTitle: "1. Debuxo Pixel Art",
+                panelCodeTitle: "2. Modelo codificado",
+                panelCodeSub: "Automático",
+                practiceLeftTitle: "1. Segue o modelo codificado",
+                practiceRightTitle: "2. Pinta o teu debuxo",
+                practiceRightSub: "Resolve a grade",
+                arrowModel: "Modelo",
+                arrowSolve: "Resolve",
+                secGrid: "Grade",
+                lblSize: "Tamaño (Columnas × Filas)",
+                lblShift: "Mover debuxo:",
+                sizeOptions: {
+                    "10x10": "10 × 10 (Inicial)",
+                    "12x12": "12 × 12 (Doado)",
+                    "15x15": "15 × 15 (Medio)",
+                    "20x20": "20 × 20 (Avanzado)",
+                    "30x30": "30 × 30 (Experto)"
+                },
+                mirrorOn: "Simetría: ON",
+                mirrorOff: "Simetría: OFF",
+                mirrorTitle: "Activa/desactiva o debuxo simétrico horizontal",
+                coordsOn: "Filas/Cols: ON",
+                coordsOff: "Filas/Cols: OFF",
+                coordsTitle: "Mostra números de fila e letras de columna",
+                legendOn: "Lenda: ON",
+                legendOff: "Lenda: OFF",
+                legendTitle: "Mostra a lenda de cores con códigos para imprimir en B/N",
+                counterOn: "Contador: ON",
+                counterOff: "Contador: OFF",
+                counterTitle: "Mostra o reconto de cadrados e fraccións de cada cor",
+                legendPanelTitle: "🏷️ Lenda de cores",
+                legendPanelSub: "Código para B/N",
+                counterPanelTitle: "📊 Contador de cadrados",
+                counterEmpty: "Pinta algún cadrado para ver o reconto",
+                legendEmpty: "Aínda non hai cores no debuxo",
+                btnClear: "Borrar debuxo",
+                btnClearTitle: "Baleira todos os cadrados da grade",
+                btnReset: "Comezar de novo",
+                btnResetTitle: "Borra o debuxo, o título e restablece as opcións",
+                secImport: "Importar imaxe",
+                btnUpload: "Subir debuxo",
+                btnUploadTitle: "Sobe un debuxo ou imaxe para convertelo en Pixel Art",
+                secExport: "Exportar Ficha (A4)",
+                btnSheet: "Ficha Alumnado (PNG)",
+                btnSheetTitle: "Descarga a ficha para o alumnado (Modelo codificado + Grade baleira)",
+                btnSol: "Solución (PNG)",
+                btnSolTitle: "Descarga a ficha co debuxo resolto e o modelo",
+                footerFor: "para",
+                colors: ["Negro", "Vermello", "Azul", "Amarelo", "Verde", "Laranxa", "Lila", "Rosa", "Azul ceo", "Marrón", "Gris", "Verde escuro"],
+                colorCodes: ["N", "V", "Az", "Am", "Vd", "L", "Li", "R", "Ac", "M", "G", "Ve"],
+                toastNoUndo: "Non hai ningunha acción para desfacer",
+                toastUndoOk: "Paso atrás aplicado",
+                toastSizeChanged: (c, r) => `Tamaño cambiado a ${c} × ${r}`,
+                toastCleared: "Borrouse o debuxo",
+                toastReset: "Aplicación reiniciada",
+                toastSheetExported: "Ficha para o alumnado (PNG A4) descargada!",
+                toastSolExported: "Ficha solución (PNG A4) descargada!",
+                toastImgError: "Non se puido ler esta imaxe",
+                toastImgApplied: "Debuxo convertido a Pixel Art! Podes retocalo se fai falta.",
+                toastPracticeEmpty: "Crea ou sobe primeiro un debuxo para poder practicar!",
+                toastPracticeOn: "Modo práctica activado! Pinta a grade dereita seguindo os códigos.",
+                toastPracticeOff: "Volviches ao modo editor.",
+                toastPracticePerfect: "🎉 Parabéns! Completaches o debuxo sen ningún erro!",
+                toastPracticeErrors: (n) => `Aínda hai ${n} ${n === 1 ? 'cadrado diferente' : 'cadrados diferentes'} (marcados en vermello).`,
+                confirmClearTitle: "Borrar todo o debuxo?",
+                confirmClearDesc: "Baleiraranse todos os cadrados da grade, pero manterase o título e o tamaño actual.",
+                confirmClearBtn: "Si, borrar debuxo",
+                confirmResetTitle: "Comezar de novo?",
+                confirmResetDesc: "Baleirarase a grade, o título e restableceranse todas as opcións por defecto.",
+                confirmResetBtn: "Si, comezar de novo",
+                cancelBtn: "Cancelar",
+                exportNameLine: "Nome: ______________________________________",
+                exportDateLine: "Data: ____ / ____ / ______",
+                fileSuffixSheet: "ficha",
+                fileSuffixSol: "solucion",
+                importModalTitle: "Converte un debuxo a Pixel Art",
+                importOrigLbl: "Imaxe orixinal",
+                importPrevLbl: "Resultado Pixel Art",
+                importMaxColorsLbl: "Máximo de cores",
+                importColorUnit: (n) => `${n} ${n === 1 ? 'cor' : 'cores'}`,
+                importMaxColorsHint: "Reduce cores para que sexa doado de pintar",
+                importWhiteThreshLbl: "Limpeza fondo claro",
+                importWhiteThreshHint: "Converte os fondos claros en cadrados brancos",
+                importOutlineLbl: "Reforzo de contornos",
+                importOutlineLevels: ["Ningún", "Suave", "Normal", "Forte"],
+                importOutlineHint: "Preserva as liñas negras finas",
+                importAutoCropLbl: "Recortar marxes baleiras automaticamente",
+                importFitContainLbl: "Axustar sen deformar (respecta proporcións)",
+                importChangeImgBtn: "Cambiar de imaxe...",
+                importApplyBtn: "✅ Aplicar á grade",
+                helpModalTitle: "Axuda e funcionamento",
+                helpModalOk: "Entendido",
+                helpHtml: `
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                        <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>🎨</span> Como crear o teu modelo pixelado
+                        </h3>
+                        <ul class="space-y-1.5 list-disc pl-5">
+                            <li><strong>Pinta na grade esquerda:</strong> Selecciona unha cor na barra lateral e fai clic ou arrastra o rato/dedo polos cadrados.</li>
+                            <li><strong>Ferramentas e desprazamento:</strong> Usa o <strong>pincel 🖌️</strong>, o <strong>caldeiro 🪣</strong>, a <strong>goma 🧽</strong>, <strong>paso atrás ↩️</strong> (<kbd class="px-1 bg-white border border-slate-300 rounded text-[11px]">Ctrl+Z</kbd>) ou as frechas <strong>↑ ↓ ← →</strong> para mover o debuxo.</li>
+                            <li><strong>Subir un debuxo 🖼️:</strong> Importa calquera imaxe e transfórmaa automaticamente en Pixel Art.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                        <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>🎯</span> Practica na pantalla e opcións de aula
+                        </h3>
+                        <ul class="space-y-1.5 list-disc pl-5">
+                            <li><strong>Practica na pantalla 🎯:</strong> Oculta o debuxo orixinal para que o alumnado o resolva directamente no encerado dixital ou tableta e prema <strong>Comprobar</strong>.</li>
+                            <li><strong>Lenda 🏷️ e Contador 📊:</strong> Activa a lenda con códigos de letra (ideal para imprimir en branco e negro) ou o reconto de cadrados e fraccións.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
+                        <h3 class="font-rounded-title font-extrabold text-emerald-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>📄</span> Exportar Ficha Alumnado e Solución (A4)
+                        </h3>
+                        <p>Preme <strong>Ficha Alumnado (PNG)</strong> para obter unha folla A4 horizontal lista para imprimir co <strong>modelo codificado á esquerda</strong> e a <strong>grade baleira á dereita</strong> (incluíndo a lenda se está activada).</p>
+                    </div>
+                `
+            },
+            eu: {
+                pageTitle: "Pixel Art Ereduen Sortzailea",
+                headerTitle: "Pixel Art Ereduen Sortzailea",
+                headerBadge: "Errenkadako kodifikazioa (A4 Fitxa)",
+                headerSubtitle: "• Pentsamendu Konputazionala eta Matematika",
+                btnHelp: "Laguntza",
+                lblTitle: "Izenburua:",
+                titlePlaceholder: "Idatzi pixelatutako ereduaren izenburua...",
+                btnPracticeStart: "Praktikatu pantailan",
+                btnPracticeExit: "Itzuli editorera",
+                btnCheck: "Egiaztatu",
+                lblTools: "Tresnak",
+                toolBrush: "Pintzela (laukiak margotu)",
+                toolFill: "Ontzia (kolore bereko eremua bete)",
+                toolEraser: "Ezabagoma (laukia zuri utzi)",
+                toolUndo: "Atzera egin (Ctrl+Z)",
+                lblColors: "Koloreak",
+                customColorTitle: "Aukeratu kolore pertsonalizatua",
+                paletteHint: "Egin klik edo arrastatu margotzeko",
+                panelDrawTitle: "1. Pixel Art Marrazkia",
+                panelCodeTitle: "2. Eredu kodetua",
+                panelCodeSub: "Automatikoa",
+                practiceLeftTitle: "1. Jarraitu eredu kodetua",
+                practiceRightTitle: "2. Margotu zure marrazkia",
+                practiceRightSub: "Ebatzi sareta",
+                arrowModel: "Eredua",
+                arrowSolve: "Ebatzi",
+                secGrid: "Sareta",
+                lblSize: "Tamaina (Zutabeak × Errenkadak)",
+                lblShift: "Mugitu marrazkia:",
+                sizeOptions: {
+                    "10x10": "10 × 10 (Hasierakoa)",
+                    "12x12": "12 × 12 (Erraza)",
+                    "15x15": "15 × 15 (Ertaina)",
+                    "20x20": "20 × 20 (Aurreratua)",
+                    "30x30": "30 × 30 (Aditua)"
+                },
+                mirrorOn: "Simetria: ON",
+                mirrorOff: "Simetria: OFF",
+                mirrorTitle: "Aktibatu/desaktibatu marrazki simetriko horizontala",
+                coordsOn: "Err/Zut: ON",
+                coordsOff: "Err/Zut: OFF",
+                coordsTitle: "Erakutsi errenkada zenbakiak eta zutabe letrak",
+                legendOn: "Legenda: ON",
+                legendOff: "Legenda: OFF",
+                legendTitle: "Erakutsi koloreen legenda kodeekin Z/B inprimatzeko",
+                counterOn: "Kontagailua: ON",
+                counterOff: "Kontagailua: OFF",
+                counterTitle: "Erakutsi kolore bakoitzaren lauki kopurua eta zatikia",
+                legendPanelTitle: "🏷️ Koloreen legenda",
+                legendPanelSub: "Z/B kodea",
+                counterPanelTitle: "📊 Laukien kontagailua",
+                counterEmpty: "Margotu laukiren bat kontaketa ikusteko",
+                legendEmpty: "Oraindik ez dago kolorerik marrazkian",
+                btnClear: "Ezabatu marrazkia",
+                btnClearTitle: "Hustu saretako lauki guztiak",
+                btnReset: "Berriro hasi",
+                btnResetTitle: "Ezabatu marrazkia, izenburua eta berrezarri aukerak",
+                secImport: "Inportatu irudia",
+                btnUpload: "Igo marrazkia",
+                btnUploadTitle: "Igo marrazki edo irudi bat Pixel Art bihurtzeko",
+                secExport: "Esportatu Fitxa (A4)",
+                btnSheet: "Ikaslearen Fitxa (PNG)",
+                btnSheetTitle: "Deskargatu ikasleentzako fitxa (Eredu kodetua + Sareta hutsa)",
+                btnSol: "Soluzioa (PNG)",
+                btnSolTitle: "Deskargatu fitxa ebatzitako marrazkiarekin eta ereduarekin",
+                footerFor: "norentzat:",
+                colors: ["Beltza", "Gorria", "Urdina", "Horia", "Berdea", "Laranja", "Morea", "Arrosa", "Urdin argia", "Marroia", "Grisa", "Berde iluna"],
+                colorCodes: ["Bl", "G", "U", "H", "Be", "L", "M", "A", "Ua", "Ma", "Gr", "Bi"],
+                toastNoUndo: "Ez dago desegiteko ekintzarik",
+                toastUndoOk: "Atzera egin da",
+                toastSizeChanged: (c, r) => `Tamaina ${c} × ${r}-ra aldatu da`,
+                toastCleared: "Marrazkia ezabatu da",
+                toastReset: "Aplikazioa berrezarri da",
+                toastSheetExported: "Ikaslearen fitxa (PNG A4) deskargatu da!",
+                toastSolExported: "Soluzio-fitxa (PNG A4) deskargatu da!",
+                toastImgError: "Ezin izan da irudi hau irakurri",
+                toastImgApplied: "Marrazkia Pixel Art bihurtu da! Behar izanez gero ukitu dezakezu.",
+                toastPracticeEmpty: "Sortu edo igo lehenik marrazki bat praktikatzeko!",
+                toastPracticeOn: "Praktika modua aktibatuta! Margotu eskuineko sareta kodeei jarraituz.",
+                toastPracticeOff: "Editore modura itzuli zara.",
+                toastPracticePerfect: "🎉 Zorionak! Eredua akatsik gabe osatu duzu!",
+                toastPracticeErrors: (n) => `Oraindik ${n} ${n === 1 ? 'lauki desberdin dago' : 'lauki desberdin daude'} (gorriz markatuta).`,
+                confirmClearTitle: "Marrazki osoa ezabatu?",
+                confirmClearDesc: "Saretako lauki guztiak hustuko dira, baina uneko izenburua eta tamaina mantenduko dira.",
+                confirmClearBtn: "Bai, ezabatu marrazkia",
+                confirmResetTitle: "Berriro hasi?",
+                confirmResetDesc: "Sareta eta izenburua hustuko dira, eta aukera guztiak lehenetsitako balioetara itzuliko dira.",
+                confirmResetBtn: "Bai, hasi berriro",
+                cancelBtn: "Utzi",
+                exportNameLine: "Izena: ______________________________________",
+                exportDateLine: "Data: ____ / ____ / ______",
+                fileSuffixSheet: "fitxa",
+                fileSuffixSol: "soluzioa",
+                importModalTitle: "Bihurtu marrazkia Pixel Art",
+                importOrigLbl: "Jatorrizko irudia",
+                importPrevLbl: "Pixel Art emaitza",
+                importMaxColorsLbl: "Gehienezko koloreak",
+                importColorUnit: (n) => `${n} kolore`,
+                importMaxColorsHint: "Murriztu koloreak margotzeko errazagoa izan dadin",
+                importWhiteThreshLbl: "Atzealde argia garbitu",
+                importWhiteThreshHint: "Bihurtu atzealde argiak lauki zuri",
+                importOutlineLbl: "Inguruen indartzea",
+                importOutlineLevels: ["Bat ere ez", "Leuna", "Normala", "Indartsua"],
+                importOutlineHint: "Marra beltz meheak mantentzen ditu",
+                importAutoCropLbl: "Moztu hutsik dauden marjinak automatikoki",
+                importFitContainLbl: "Doitu deformatu gabe (proportzioak mantendu)",
+                importChangeImgBtn: "Aldatu irudia...",
+                importApplyBtn: "✅ Aplikatu saretari",
+                helpModalTitle: "Laguntza eta funtzionamendua",
+                helpModalOk: "Ulertuta",
+                helpHtml: `
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                        <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>🎨</span> Nola sortu zure eredu pixelatua
+                        </h3>
+                        <ul class="space-y-1.5 list-disc pl-5">
+                            <li><strong>Margotu ezkerreko saretan:</strong> Hautatu kolore bat alboko barran eta egin klik edo arrastatu laukien gainetik.</li>
+                            <li><strong>Tresna azkarrak eta mugitzea:</strong> Erabili <strong>pintzela 🖌️</strong>, <strong>ontzia 🪣</strong>, <strong>ezabagoma 🧽</strong>, <strong>atzera ↩️</strong> (<kbd class="px-1 bg-white border border-slate-300 rounded text-[11px]">Ctrl+Z</kbd>) edo <strong>↑ ↓ ← →</strong> geziak marrazkia mugitzeko.</li>
+                            <li><strong>Igo marrazki bat 🖼️:</strong> Inportatu edozein irudi eta bihurtu automatikoki Pixel Art.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+                        <h3 class="font-rounded-title font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>🎯</span> Praktikatu pantailan eta gelako tresnak
+                        </h3>
+                        <ul class="space-y-1.5 list-disc pl-5">
+                            <li><strong>Praktikatu pantailan 🎯:</strong> Jatorrizko marrazkia ezkutatzen du ikasleek arbel digitalean edo tabletan ebatz dezaten eta <strong>Egiaztatu</strong> saka dezaten.</li>
+                            <li><strong>Legenda 🏷️ eta Kontagailua 📊:</strong> Aktibatu letra-kodeak dituen legenda (Z/B inprimatzeko aproposa) edo laukien eta zatikien kontaketa.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-emerald-950">
+                        <h3 class="font-rounded-title font-extrabold text-emerald-900 text-sm sm:text-base flex items-center gap-2">
+                            <span>📄</span> Esportatu Ikaslearen Fitxa eta Soluzioa (A4)
+                        </h3>
+                        <p>Sakatu <strong>Ikaslearen Fitxa (PNG)</strong> inprimatzeko prest dagoen A4 orri horizontala deskargatzeko, <strong>eredu kodetua ezkerrean</strong> eta <strong>sareta hutsa eskuinean</strong> dituela (legenda aktibatuta badago barne).</p>
+                    </div>
+                `
+            }
+        };
+
+        let currentLang = 'ca';
+        function t() {
+            return TRANSLATIONS[currentLang] || TRANSLATIONS.ca;
+        }
+
+        const LANG_META = {
+            ca: {
+                code: 'CA',
+                name: 'Català',
+                flagSvg: `<svg class="w-5 h-3.5 rounded-[2px] shadow-2xs shrink-0 border border-black/15" viewBox="0 0 27 18"><rect width="27" height="18" fill="#FCDD09"/><rect y="2" width="27" height="2" fill="#DA121A"/><rect y="6" width="27" height="2" fill="#DA121A"/><rect y="10" width="27" height="2" fill="#DA121A"/><rect y="14" width="27" height="2" fill="#DA121A"/></svg>`
+            },
+            es: {
+                code: 'ES',
+                name: 'Castellano',
+                flagSvg: `<svg class="w-5 h-3.5 rounded-[2px] shadow-2xs shrink-0 border border-black/15" viewBox="0 0 27 18"><rect width="27" height="18" fill="#AA151B"/><rect y="4.5" width="27" height="9" fill="#F1BF00"/><circle cx="7.5" cy="9" r="1.6" fill="#AA151B"/></svg>`
+            },
+            en: {
+                code: 'EN',
+                name: 'English',
+                flagSvg: `<svg class="w-5 h-3.5 rounded-[2px] shadow-2xs shrink-0 border border-black/15" viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="3.5"/><path d="M30,0 v30 M0,15 h60" stroke="#FFFFFF" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>`
+            },
+            gl: {
+                code: 'GL',
+                name: 'Galego',
+                flagSvg: `<svg class="w-5 h-3.5 rounded-[2px] shadow-2xs shrink-0 border border-black/20" viewBox="0 0 27 18"><rect width="27" height="18" fill="#FFFFFF"/><polygon points="0,0 4.2,0 27,15.2 27,18 22.8,18 0,2.8" fill="#0099CC"/></svg>`
+            },
+            eu: {
+                code: 'EU',
+                name: 'Euskara',
+                flagSvg: `<svg class="w-5 h-3.5 rounded-[2px] shadow-2xs shrink-0 border border-black/15" viewBox="0 0 28 18"><rect width="28" height="18" fill="#D52B1E"/><path d="M0,0 L28,18 M28,0 L0,18" stroke="#009B48" stroke-width="3.4"/><path d="M14,0 v18 M0,9 h28" stroke="#FFFFFF" stroke-width="3.4"/></svg>`
+            }
+        };
+
+        function toggleLangMenu(e) {
+            if (e) e.stopPropagation();
+            document.getElementById('lang-dropdown-menu').classList.toggle('hidden');
+        }
+
+        function renderLangSelector() {
+            const meta = LANG_META[currentLang] || LANG_META.ca;
+            document.getElementById('lang-current-flag').innerHTML = meta.flagSvg;
+            document.getElementById('lang-current-code').textContent = meta.code;
+
+            const menu = document.getElementById('lang-dropdown-menu');
+            menu.innerHTML = Object.entries(LANG_META).map(([key, item]) => {
+                const isActive = key === currentLang;
+                return `
+                    <button type="button" onclick="setLanguage('${key}')" class="w-full px-3 py-2 text-left text-xs sm:text-sm flex items-center justify-between gap-2 transition ${isActive ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-700 hover:bg-slate-50 font-medium'}">
+                        <span class="flex items-center gap-2.5">
+                            ${item.flagSvg}
+                            <span>${item.name}</span>
+                        </span>
+                        ${isActive ? '<span class="text-indigo-600 text-xs">✓</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('lang-dropdown');
+            const menu = document.getElementById('lang-dropdown-menu');
+            if (dropdown && menu && !dropdown.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        // Paleta de colors bàsics vius i ben diferenciats
+        const PALETTE_COLORS = [
+            { hex: '#0F172A' }, // 0: Negre
+            { hex: '#EF4444' }, // 1: Vermell
+            { hex: '#2563EB' }, // 2: Blau
+            { hex: '#FACC15' }, // 3: Groc viu
+            { hex: '#16A34A' }, // 4: Verd
+            { hex: '#F97316' }, // 5: Taronja
+            { hex: '#9333EA' }, // 6: Lila
+            { hex: '#EC4899' }, // 7: Rosa
+            { hex: '#38BDF8' }, // 8: Blau cel
+            { hex: '#92400E' }, // 9: Marró
+            { hex: '#64748B' }, // 10: Gris
+            { hex: '#14532D' }  // 11: Verd fosc
+        ];
+
+        // Estat de l'aplicació
+        let cols = 15;
+        let rows = 15;
+        let grid = createEmptyGrid(rows, cols);
+        let practiceGrid = createEmptyGrid(rows, cols);
+        let practiceErrors = null; // matriu booleana quan es prem Comprova
+
+        let historyStack = [];
+        const MAX_HISTORY = 40;
+
+        let activeColor = PALETTE_COLORS[0].hex;
+        let activeTool = 'brush';
+        let mirrorEnabled = false;
+        let coordsEnabled = false;
+        let legendEnabled = false;
+        let counterEnabled = false;
+        let practiceMode = false;
+
+        let isDrawing = false;
+        let strokeChanged = false;
+        let pendingConfirmAction = null;
+
+        // Estat de la importació d'imatge
+        let uploadedSourceImage = null;
+        let previewConvertedGrid = null;
+
+        const leftCanvas = document.getElementById('left-canvas');
+        const leftCtx = leftCanvas.getContext('2d');
+        const rightCanvas = document.getElementById('right-canvas');
+        const rightCtx = rightCanvas.getContext('2d');
+        const toastEl = document.getElementById('toast');
+
+        function createEmptyGrid(r, c) {
+            return Array.from({ length: r }, () => Array(c).fill(null));
+        }
+
+        function cloneGrid(g) {
+            return g.map(row => [...row]);
+        }
+
+        function gridsAreEqual(g1, g2) {
+            if (g1.length !== g2.length || g1[0].length !== g2[0].length) return false;
+            for (let r = 0; r < g1.length; r++) {
+                for (let c = 0; c < g1[0].length; c++) {
+                    if (g1[r][c] !== g2[r][c]) return false;
+                }
+            }
+            return true;
+        }
+
+        function getActiveEditableGrid() {
+            return practiceMode ? practiceGrid : grid;
+        }
+
+        function pushHistory() {
+            const target = getActiveEditableGrid();
+            const snapshot = {
+                practiceMode,
+                rows,
+                cols,
+                grid: cloneGrid(target)
+            };
+            if (historyStack.length > 0) {
+                const top = historyStack[historyStack.length - 1];
+                if (top.practiceMode === snapshot.practiceMode && top.rows === snapshot.rows && top.cols === snapshot.cols && gridsAreEqual(top.grid, snapshot.grid)) {
+                    return;
+                }
+            }
+            historyStack.push(snapshot);
+            if (historyStack.length > MAX_HISTORY) {
+                historyStack.shift();
+            }
+            updateUndoButton();
+        }
+
+        function undo() {
+            while (historyStack.length > 0 && historyStack[historyStack.length - 1].practiceMode !== practiceMode) {
+                historyStack.pop();
+            }
+            if (historyStack.length === 0) {
+                showToast(t().toastNoUndo);
+                return;
+            }
+            const prev = historyStack.pop();
+            if (practiceMode) {
+                practiceGrid = cloneGrid(prev.grid);
+                practiceErrors = null;
+            } else {
+                rows = prev.rows;
+                cols = prev.cols;
+                grid = cloneGrid(prev.grid);
+
+                const sizeVal = `${cols}x${rows}`;
+                const selectEl = document.getElementById('grid-size-select');
+                if ([...selectEl.options].some(opt => opt.value === sizeVal)) {
+                    selectEl.value = sizeVal;
+                }
+                document.getElementById('grid-dim-badge').textContent = `${cols} × ${rows}`;
+            }
+            updateUndoButton();
+            renderAllCanvases();
+            showToast(t().toastUndoOk);
+        }
+
+        function updateUndoButton() {
+            const btn = document.getElementById('btn-undo');
+            if (!btn) return;
+            const hasMatching = historyStack.some(item => item.practiceMode === practiceMode);
+            btn.disabled = !hasMatching;
+        }
+
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove('opacity-0');
+            clearTimeout(toastEl._timer);
+            toastEl._timer = setTimeout(() => {
+                toastEl.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        function getColorMeta(hex) {
+            const tr = t();
+            const idx = PALETTE_COLORS.findIndex(c => c.hex.toLowerCase() === hex.toLowerCase());
+            if (idx !== -1) {
+                return {
+                    name: tr.colors[idx],
+                    code: tr.colorCodes[idx]
+                };
+            }
+            return {
+                name: hex.toUpperCase(),
+                code: '★'
+            };
+        }
+
+        function setLanguage(lang) {
+            if (!TRANSLATIONS[lang]) return;
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            const menu = document.getElementById('lang-dropdown-menu');
+            if (menu) menu.classList.add('hidden');
+            renderLangSelector();
+            const tr = t();
+
+            document.title = tr.pageTitle;
+            document.getElementById('header-title').textContent = tr.headerTitle;
+            document.getElementById('header-badge').textContent = tr.headerBadge;
+            document.getElementById('header-subtitle').textContent = tr.headerSubtitle;
+            document.getElementById('btn-help-text').textContent = tr.btnHelp;
+
+            document.getElementById('lbl-title').textContent = tr.lblTitle;
+            document.getElementById('doc-title').placeholder = tr.titlePlaceholder;
+            document.getElementById('btn-practice-text').textContent = practiceMode ? tr.btnPracticeExit : tr.btnPracticeStart;
+            document.getElementById('btn-check-text').textContent = tr.btnCheck;
+
+            document.getElementById('lbl-tools').textContent = tr.lblTools;
+            document.getElementById('tool-brush').title = tr.toolBrush;
+            document.getElementById('tool-fill').title = tr.toolFill;
+            document.getElementById('tool-eraser').title = tr.toolEraser;
+            document.getElementById('btn-undo').title = tr.toolUndo;
+
+            document.getElementById('lbl-colors').textContent = tr.lblColors;
+            document.getElementById('palette-hint').textContent = tr.paletteHint;
+
+            updatePanelHeaders();
+
+            document.getElementById('sec-grid').textContent = tr.secGrid;
+            document.getElementById('lbl-size').textContent = tr.lblSize;
+            document.getElementById('lbl-shift').textContent = tr.lblShift;
+
+            const sizeSelect = document.getElementById('grid-size-select');
+            [...sizeSelect.options].forEach(opt => {
+                if (tr.sizeOptions[opt.value]) {
+                    opt.textContent = tr.sizeOptions[opt.value];
+                }
+            });
+
+            document.getElementById('btn-mirror').title = tr.mirrorTitle;
+            document.getElementById('mirror-label').textContent = mirrorEnabled ? tr.mirrorOn : tr.mirrorOff;
+
+            document.getElementById('btn-coords').title = tr.coordsTitle;
+            document.getElementById('coords-label').textContent = coordsEnabled ? tr.coordsOn : tr.coordsOff;
+
+            document.getElementById('btn-legend').title = tr.legendTitle;
+            document.getElementById('legend-label').textContent = legendEnabled ? tr.legendOn : tr.legendOff;
+
+            document.getElementById('btn-counter').title = tr.counterTitle;
+            document.getElementById('counter-label').textContent = counterEnabled ? tr.counterOn : tr.counterOff;
+
+            document.getElementById('legend-panel-title').textContent = tr.legendPanelTitle;
+            document.getElementById('legend-panel-sub').textContent = tr.legendPanelSub;
+            document.getElementById('counter-panel-title').textContent = tr.counterPanelTitle;
+
+            document.getElementById('sec-import').textContent = tr.secImport;
+            document.getElementById('btn-upload-img').title = tr.btnUploadTitle;
+            document.getElementById('btn-upload-text').textContent = tr.btnUpload;
+
+            document.getElementById('btn-clear').title = tr.btnClearTitle;
+            document.getElementById('btn-clear-text').textContent = tr.btnClear;
+            document.getElementById('btn-reset').title = tr.btnResetTitle;
+            document.getElementById('btn-reset-text').textContent = tr.btnReset;
+
+            document.getElementById('sec-export').textContent = tr.secExport;
+            document.getElementById('btn-export-sheet').title = tr.btnSheetTitle;
+            document.getElementById('btn-sheet-text').textContent = tr.btnSheet;
+            document.getElementById('btn-export-sol').title = tr.btnSolTitle;
+            document.getElementById('btn-sol-text').textContent = tr.btnSol;
+
+            document.getElementById('footer-app-name').textContent = tr.pageTitle;
+
+            document.getElementById('help-modal-title').textContent = tr.helpModalTitle;
+            document.getElementById('help-modal-body').innerHTML = tr.helpHtml;
+            document.getElementById('help-modal-ok').textContent = tr.helpModalOk;
+            document.getElementById('confirm-cancel-btn').textContent = tr.cancelBtn;
+
+            document.getElementById('import-modal-title').textContent = tr.importModalTitle;
+            document.getElementById('import-orig-lbl').textContent = tr.importOrigLbl;
+            document.getElementById('import-prev-lbl').textContent = tr.importPrevLbl;
+            document.getElementById('import-max-colors-lbl').textContent = tr.importMaxColorsLbl;
+            document.getElementById('import-max-colors-hint').textContent = tr.importMaxColorsHint;
+            document.getElementById('import-white-thresh-lbl').textContent = tr.importWhiteThreshLbl;
+            document.getElementById('import-white-thresh-hint').textContent = tr.importWhiteThreshHint;
+            document.getElementById('import-outline-lbl').textContent = tr.importOutlineLbl;
+            document.getElementById('import-outline-hint').textContent = tr.importOutlineHint;
+            document.getElementById('import-auto-crop-lbl').textContent = tr.importAutoCropLbl;
+            document.getElementById('import-fit-contain-lbl').textContent = tr.importFitContainLbl;
+            document.getElementById('import-change-img-btn').textContent = tr.importChangeImgBtn;
+            document.getElementById('import-cancel-btn').textContent = tr.cancelBtn;
+            document.getElementById('import-apply-btn').textContent = tr.importApplyBtn;
+
+            initPalette();
+            updateInfoPanels();
+            if (uploadedSourceImage && !document.getElementById('import-modal').classList.contains('hidden')) {
+                updateImportPreview();
+            }
+        }
+
+        function updatePanelHeaders() {
+            const tr = t();
+            if (practiceMode) {
+                document.getElementById('panel-left-title').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${tr.practiceLeftTitle}`;
+                document.getElementById('panel-right-title').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> ${tr.practiceRightTitle}`;
+                document.getElementById('panel-right-sub').textContent = tr.practiceRightSub;
+                document.getElementById('arrow-model-lbl').textContent = tr.arrowSolve;
+                leftCanvas.className = 'grid-canvas block rounded-sm cursor-default';
+                rightCanvas.className = 'grid-canvas block rounded-sm cursor-crosshair';
+            } else {
+                document.getElementById('panel-left-title').innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500"></span> ${tr.panelDrawTitle}`;
+                document.getElementById('panel-right-title').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${tr.panelCodeTitle}`;
+                document.getElementById('panel-right-sub').textContent = tr.panelCodeSub;
+                document.getElementById('arrow-model-lbl').textContent = tr.arrowModel;
+                leftCanvas.className = 'grid-canvas block rounded-sm cursor-crosshair';
+                rightCanvas.className = 'grid-canvas block rounded-sm cursor-default';
+            }
+        }
+
+        function togglePracticeMode() {
+            const tr = t();
+            if (!practiceMode) {
+                const hasAnyPixel = grid.some(row => row.some(cell => cell !== null));
+                if (!hasAnyPixel) {
+                    showToast(tr.toastPracticeEmpty);
+                    return;
+                }
+                practiceMode = true;
+                practiceGrid = createEmptyGrid(rows, cols);
+                practiceErrors = null;
+                showToast(tr.toastPracticeOn);
+            } else {
+                practiceMode = false;
+                practiceErrors = null;
+                showToast(tr.toastPracticeOff);
+            }
+
+            const btn = document.getElementById('btn-practice-mode');
+            const checkBtn = document.getElementById('btn-check-practice');
+            document.getElementById('btn-practice-text').textContent = practiceMode ? tr.btnPracticeExit : tr.btnPracticeStart;
+
+            if (practiceMode) {
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white border border-indigo-700 hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-2xs';
+                checkBtn.classList.remove('hidden');
+            } else {
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition flex items-center gap-1.5 shadow-2xs';
+                checkBtn.classList.add('hidden');
+            }
+
+            updatePanelHeaders();
+            updateUndoButton();
+            renderAllCanvases();
+        }
+
+        function checkPracticeResult() {
+            if (!practiceMode) return;
+            const tr = t();
+            const errs = Array.from({ length: rows }, () => Array(cols).fill(false));
+            let diffCount = 0;
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (practiceGrid[r][c] !== grid[r][c]) {
+                        errs[r][c] = true;
+                        diffCount++;
+                    }
+                }
+            }
+
+            practiceErrors = errs;
+            renderAllCanvases();
+
+            if (diffCount === 0) {
+                showToast(tr.toastPracticePerfect);
+            } else {
+                showToast(tr.toastPracticeErrors(diffCount));
+            }
+        }
+
+        function shiftDrawing(dx, dy) {
+            const target = getActiveEditableGrid();
+            const hasAny = target.some(row => row.some(cell => cell !== null));
+            if (!hasAny) return;
+
+            pushHistory();
+            const shifted = createEmptyGrid(rows, cols);
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const srcR = r - dy;
+                    const srcC = c - dx;
+                    if (srcR >= 0 && srcR < rows && srcC >= 0 && srcC < cols) {
+                        shifted[r][c] = target[srcR][srcC];
+                    }
+                }
+            }
+
+            if (practiceMode) {
+                practiceGrid = shifted;
+                practiceErrors = null;
+            } else {
+                grid = shifted;
+            }
+            renderAllCanvases();
+        }
+
+        function toggleHelpModal(show) {
+            document.getElementById('help-modal').classList.toggle('hidden', !show);
+        }
+
+        function openConfirmModal(action) {
+            const tr = t();
+            pendingConfirmAction = action;
+            const modal = document.getElementById('confirm-modal');
+            const iconEl = document.getElementById('confirm-icon');
+            const titleEl = document.getElementById('confirm-title');
+            const descEl = document.getElementById('confirm-desc');
+            const btnEl = document.getElementById('confirm-action-btn');
+
+            if (action === 'clear') {
+                iconEl.textContent = '🗑️';
+                titleEl.textContent = tr.confirmClearTitle;
+                descEl.textContent = tr.confirmClearDesc;
+                btnEl.textContent = tr.confirmClearBtn;
+                btnEl.className = 'px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition';
+            } else {
+                iconEl.textContent = '🔄';
+                titleEl.textContent = tr.confirmResetTitle;
+                descEl.textContent = tr.confirmResetDesc;
+                btnEl.textContent = tr.confirmResetBtn;
+                btnEl.className = 'px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold transition';
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            pendingConfirmAction = null;
+        }
+
+        function executeConfirmAction() {
+            const action = pendingConfirmAction;
+            closeConfirmModal();
+            if (action === 'clear') {
+                pushHistory();
+                if (practiceMode) {
+                    practiceGrid = createEmptyGrid(rows, cols);
+                    practiceErrors = null;
+                } else {
+                    grid = createEmptyGrid(rows, cols);
+                }
+                renderAllCanvases();
+                showToast(t().toastCleared);
+            } else if (action === 'reset') {
+                if (practiceMode) togglePracticeMode();
+                historyStack = [];
+                updateUndoButton();
+                document.getElementById('doc-title').value = '';
+                cols = 15;
+                rows = 15;
+                document.getElementById('grid-size-select').value = '15x15';
+                document.getElementById('grid-dim-badge').textContent = '15 × 15';
+                grid = createEmptyGrid(rows, cols);
+                practiceGrid = createEmptyGrid(rows, cols);
+                activeColor = PALETTE_COLORS[0].hex;
+                setTool('brush');
+                if (mirrorEnabled) toggleMirror();
+                if (coordsEnabled) toggleCoords();
+                if (legendEnabled) toggleLegend();
+                if (counterEnabled) toggleCounter();
+                initPalette();
+                renderAllCanvases();
+                showToast(t().toastReset);
+            }
+        }
+
+        function initPalette() {
+            const tr = t();
+            const container = document.getElementById('color-palette');
+            container.innerHTML = '';
+
+            PALETTE_COLORS.forEach((c, idx) => {
+                const isSelected = activeTool !== 'eraser' && activeColor.toLowerCase() === c.hex.toLowerCase();
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.title = `${tr.colors[idx]} (${tr.colorCodes[idx]})`;
+                btn.style.backgroundColor = c.hex;
+                btn.className = `w-8 h-8 sm:w-10 sm:h-10 rounded-xl border-2 transition transform shrink-0 relative flex items-center justify-center ${
+                    isSelected
+                        ? 'border-indigo-600 ring-2 ring-indigo-400 scale-105 shadow-md'
+                        : 'border-slate-300/90 hover:scale-105 shadow-2xs'
+                }`;
+
+                if (legendEnabled) {
+                    const txtColor = getContrastTextColor(c.hex);
+                    btn.innerHTML = `<span style="color:${txtColor}" class="text-[10px] font-extrabold pointer-events-none">${tr.colorCodes[idx]}</span>`;
+                }
+
+                btn.onclick = () => {
+                    activeColor = c.hex;
+                    if (activeTool === 'eraser') setTool('brush');
+                    else initPalette();
+                };
+                container.appendChild(btn);
+            });
+
+            const isCustomSelected = activeTool !== 'eraser' && !PALETTE_COLORS.some(c => c.hex.toLowerCase() === activeColor.toLowerCase());
+            const customLabel = document.createElement('label');
+            customLabel.title = tr.customColorTitle;
+            customLabel.className = `w-8 h-8 sm:w-10 sm:h-10 rounded-xl border-2 border-dashed flex items-center justify-center cursor-pointer transition shrink-0 relative overflow-hidden ${
+                isCustomSelected
+                    ? 'border-indigo-600 ring-2 ring-indigo-400 scale-105 shadow-md'
+                    : 'border-slate-300 bg-slate-50 hover:bg-slate-100'
+            }`;
+            if (isCustomSelected) {
+                customLabel.style.backgroundColor = activeColor;
+            }
+            customLabel.innerHTML = `<span class="text-sm font-extrabold pointer-events-none ${isCustomSelected ? 'text-white drop-shadow' : 'text-slate-600'}">+</span>`;
+
+            const colorInput = document.createElement('input');
+            colorInput.type = 'color';
+            colorInput.value = activeColor;
+            colorInput.className = 'opacity-0 absolute inset-0 w-full h-full cursor-pointer';
+            colorInput.oninput = (e) => {
+                activeColor = e.target.value;
+                if (activeTool === 'eraser') setTool('brush');
+                else initPalette();
+            };
+
+            customLabel.appendChild(colorInput);
+            container.appendChild(customLabel);
+        }
+
+        function setTool(tool) {
+            activeTool = tool;
+            ['brush', 'fill', 'eraser'].forEach(tName => {
+                const btn = document.getElementById(`tool-${tName}`);
+                if (!btn) return;
+                if (tName === tool) {
+                    btn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 text-white border border-indigo-700 flex items-center justify-center text-base shadow-2xs transition';
+                } else {
+                    btn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 flex items-center justify-center text-base transition';
+                }
+            });
+            initPalette();
+        }
+
+        function toggleMirror() {
+            mirrorEnabled = !mirrorEnabled;
+            const tr = t();
+            const btn = document.getElementById('btn-mirror');
+            const label = document.getElementById('mirror-label');
+            label.textContent = mirrorEnabled ? tr.mirrorOn : tr.mirrorOff;
+            btn.className = mirrorEnabled
+                ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
+                : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
+            renderAllCanvases();
+        }
+
+        function toggleCoords() {
+            coordsEnabled = !coordsEnabled;
+            const tr = t();
+            const btn = document.getElementById('btn-coords');
+            const label = document.getElementById('coords-label');
+            label.textContent = coordsEnabled ? tr.coordsOn : tr.coordsOff;
+            btn.className = coordsEnabled
+                ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
+                : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
+            renderAllCanvases();
+        }
+
+        function toggleLegend() {
+            legendEnabled = !legendEnabled;
+            const tr = t();
+            const btn = document.getElementById('btn-legend');
+            const label = document.getElementById('legend-label');
+            label.textContent = legendEnabled ? tr.legendOn : tr.legendOff;
+            btn.className = legendEnabled
+                ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
+                : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
+            initPalette();
+            renderAllCanvases();
+        }
+
+        function toggleCounter() {
+            counterEnabled = !counterEnabled;
+            const tr = t();
+            const btn = document.getElementById('btn-counter');
+            const label = document.getElementById('counter-label');
+            label.textContent = counterEnabled ? tr.counterOn : tr.counterOff;
+            btn.className = counterEnabled
+                ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-center sm:justify-start gap-2 shrink-0'
+                : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center justify-center sm:justify-start gap-2 shrink-0';
+            renderAllCanvases();
+        }
+
+        function changeGridSize(val) {
+            const [newC, newR] = val.split('x').map(Number);
+            if (!newC || !newR || (newC === cols && newR === rows)) return;
+
+            if (practiceMode) togglePracticeMode();
+            pushHistory();
+            const nextGrid = createEmptyGrid(newR, newC);
+            const copyR = Math.min(rows, newR);
+            const copyC = Math.min(cols, newC);
+            for (let r = 0; r < copyR; r++) {
+                for (let c = 0; c < copyC; c++) {
+                    nextGrid[r][c] = grid[r][c];
+                }
+            }
+            cols = newC;
+            rows = newR;
+            grid = nextGrid;
+            practiceGrid = createEmptyGrid(rows, cols);
+            document.getElementById('grid-dim-badge').textContent = `${cols} × ${rows}`;
+            renderAllCanvases();
+            showToast(t().toastSizeChanged(cols, rows));
+        }
+
+        // --- LÒGICA DE CODIFICACIÓ PER FILES I RECOMPTE ---
+        function computeRowRuns(rowArray) {
+            const runs = [];
+            let currentColor = rowArray[0];
+            let count = 1;
+
+            for (let c = 1; c < rowArray.length; c++) {
+                if (rowArray[c] === currentColor) {
+                    count++;
+                } else {
+                    runs.push({ color: currentColor, count });
+                    currentColor = rowArray[c];
+                    count = 1;
+                }
+            }
+            runs.push({ color: currentColor, count });
+            return runs;
+        }
+
+        function getUsedColorStats() {
+            const countsMap = new Map();
+            let totalPainted = 0;
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const hex = grid[r][c];
+                    if (hex) {
+                        countsMap.set(hex, (countsMap.get(hex) || 0) + 1);
+                        totalPainted++;
+                    }
+                }
+            }
+
+            // Ordenem segons l'ordre de la paleta
+            const ordered = [];
+            PALETTE_COLORS.forEach(p => {
+                if (countsMap.has(p.hex)) {
+                    ordered.push({ hex: p.hex, count: countsMap.get(p.hex) });
+                    countsMap.delete(p.hex);
+                }
+            });
+            countsMap.forEach((count, hex) => {
+                ordered.push({ hex, count });
+            });
+
+            return { items: ordered, totalPainted, totalCells: rows * cols };
+        }
+
+        function updateInfoPanels() {
+            const tr = t();
+            const bottomBar = document.getElementById('bottom-info-bar');
+            const legendPanel = document.getElementById('legend-panel');
+            const counterPanel = document.getElementById('counter-panel');
+
+            if (!legendEnabled && !counterEnabled) {
+                bottomBar.classList.add('hidden');
+                bottomBar.classList.remove('flex');
+                return;
+            }
+
+            bottomBar.classList.remove('hidden');
+            bottomBar.classList.add('flex');
+
+            const stats = getUsedColorStats();
+
+            if (legendEnabled) {
+                legendPanel.classList.remove('hidden');
+                const listEl = document.getElementById('legend-items-list');
+                if (stats.items.length === 0) {
+                    listEl.innerHTML = `<span class="text-xs text-slate-400 italic">${tr.legendEmpty}</span>`;
+                } else {
+                    listEl.innerHTML = stats.items.map(item => {
+                        const meta = getColorMeta(item.hex);
+                        const txtCol = getContrastTextColor(item.hex);
+                        return `
+                            <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs">
+                                <span style="background-color:${item.hex}; color:${txtCol}" class="w-5 h-5 rounded flex items-center justify-center font-extrabold text-[10px] border border-black/15 shrink-0">${meta.code}</span>
+                                <span class="font-semibold text-slate-700">${meta.name}</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } else {
+                legendPanel.classList.add('hidden');
+            }
+
+            if (counterEnabled) {
+                counterPanel.classList.remove('hidden');
+                document.getElementById('counter-total-badge').textContent = `${stats.totalPainted} / ${stats.totalCells}`;
+                const listEl = document.getElementById('counter-items-list');
+                if (stats.items.length === 0) {
+                    listEl.innerHTML = `<span class="text-xs text-slate-400 italic">${tr.counterEmpty}</span>`;
+                } else {
+                    listEl.innerHTML = stats.items.map(item => {
+                        const meta = getColorMeta(item.hex);
+                        const pct = Math.round((item.count / stats.totalCells) * 100);
+                        return `
+                            <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs">
+                                <span style="background-color:${item.hex}" class="w-3.5 h-3.5 rounded-xs border border-black/15 shrink-0"></span>
+                                <span class="font-bold text-slate-800">${item.count}</span>
+                                <span class="text-[11px] text-slate-400">(${item.count}/${stats.totalCells} · ${pct}%)</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } else {
+                counterPanel.classList.add('hidden');
+            }
+        }
+
+        function getContrastTextColor(hex) {
+            if (!hex) return '#0F172A';
+            const clean = hex.replace('#', '');
+            const r = parseInt(clean.substring(0, 2), 16);
+            const g = parseInt(clean.substring(2, 4), 16);
+            const b = parseInt(clean.substring(4, 6), 16);
+            const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            return luminance > 0.58 ? '#0F172A' : '#FFFFFF';
+        }
+
+        // --- RENDERITZACIÓ A PANTALLA ---
+        function calculateCellSize() {
+            const ws = document.getElementById('workspace-container');
+            const rect = ws.getBoundingClientRect();
+            const isDesktop = window.innerWidth >= 1024;
+            const extraBottom = (legendEnabled || counterEnabled) ? 80 : 0;
+
+            const availW = isDesktop ? (rect.width - 140) / 2 : (rect.width - 48);
+            const availH = isDesktop ? (rect.height - 90 - extraBottom) : (rect.height - 130 - extraBottom) / 2;
+
+            const pad = coordsEnabled ? 24 : 0;
+            const cellByW = Math.floor((availW - pad) / cols);
+            const cellByH = Math.floor((availH - pad) / rows);
+            const minCell = cols >= 30 ? 12 : (cols >= 20 ? 15 : 18);
+            return Math.max(minCell, Math.min(34, Math.min(cellByW, cellByH)));
+        }
+
+        function drawCoordinates(ctx, pad, cellSize) {
+            ctx.fillStyle = '#64748B';
+            ctx.font = `700 ${Math.max(9, Math.floor(cellSize * 0.42))}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (let c = 0; c < cols; c++) {
+                const label = c < 26 ? String.fromCharCode(65 + c) : `${c + 1}`;
+                ctx.fillText(label, pad + c * cellSize + cellSize / 2, pad / 2);
+            }
+            for (let r = 0; r < rows; r++) {
+                ctx.fillText(`${r + 1}`, pad / 2, pad + r * cellSize + cellSize / 2);
+            }
+        }
+
+        function renderDrawingCanvas(canvas, ctx, targetGrid, pad, cellSize, showErrors) {
+            const gridW = cols * cellSize;
+            const gridH = rows * cellSize;
+            canvas.width = gridW + pad;
+            canvas.height = gridH + pad;
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (coordsEnabled) {
+                drawCoordinates(ctx, pad, cellSize);
+            }
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const color = targetGrid[r][c];
+                    if (color) {
+                        ctx.fillStyle = color;
+                        ctx.fillRect(pad + c * cellSize, pad + r * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+
+            // Línies interiors
+            ctx.strokeStyle = '#94A3B8';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let c = 1; c < cols; c++) {
+                const x = pad + c * cellSize + 0.5;
+                ctx.moveTo(x, pad);
+                ctx.lineTo(x, pad + gridH);
+            }
+            for (let r = 1; r < rows; r++) {
+                const y = pad + r * cellSize + 0.5;
+                ctx.moveTo(pad, y);
+                ctx.lineTo(pad + gridW, y);
+            }
+            ctx.stroke();
+
+            // Ressaltat d'errors en mode pràctica
+            if (showErrors && practiceErrors) {
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        if (practiceErrors[r][c]) {
+                            const x = pad + c * cellSize;
+                            const y = pad + r * cellSize;
+                            ctx.strokeStyle = '#DC2626';
+                            ctx.lineWidth = 2;
+                            ctx.strokeRect(x + 1.5, y + 1.5, cellSize - 3, cellSize - 3);
+                            ctx.beginPath();
+                            ctx.moveTo(x + 3, y + 3);
+                            ctx.lineTo(x + cellSize - 3, y + cellSize - 3);
+                            ctx.moveTo(x + cellSize - 3, y + 3);
+                            ctx.lineTo(x + 3, y + cellSize - 3);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            // Línia guia de simetria
+            if (mirrorEnabled) {
+                ctx.save();
+                ctx.strokeStyle = '#6366F1';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                const midX = pad + gridW / 2;
+                ctx.moveTo(midX, pad);
+                ctx.lineTo(midX, pad + gridH);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Marc exterior
+            ctx.strokeStyle = '#0F172A';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(pad + 0.5, pad + 0.5, gridW - 1, gridH - 1);
+        }
+
+        function renderEncodedCanvas(canvas, ctx, pad, cellSize) {
+            const gridW = cols * cellSize;
+            const gridH = rows * cellSize;
+            canvas.width = gridW + pad;
+            canvas.height = gridH + pad;
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (coordsEnabled) {
+                drawCoordinates(ctx, pad, cellSize);
+            }
+
+            ctx.strokeStyle = '#94A3B8';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let c = 1; c < cols; c++) {
+                const x = pad + c * cellSize + 0.5;
+                ctx.moveTo(x, pad);
+                ctx.lineTo(x, pad + gridH);
+            }
+            for (let r = 1; r < rows; r++) {
+                const y = pad + r * cellSize + 0.5;
+                ctx.moveTo(pad, y);
+                ctx.lineTo(pad + gridW, y);
+            }
+            ctx.stroke();
+
+            const fontSize = Math.max(9, Math.floor(cellSize * 0.52));
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (let r = 0; r < rows; r++) {
+                const runs = computeRowRuns(grid[r]);
+                const startCol = cols - runs.length;
+
+                runs.forEach((run, idx) => {
+                    const colPos = startCol + idx;
+                    const x = pad + colPos * cellSize;
+                    const y = pad + r * cellSize;
+
+                    if (run.color) {
+                        ctx.fillStyle = run.color;
+                        ctx.fillRect(x, y, cellSize, cellSize);
+
+                        ctx.strokeStyle = '#94A3B8';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(x + 0.5, y + 0.5, cellSize - 1, cellSize - 1);
+                    }
+
+                    ctx.fillStyle = getContrastTextColor(run.color);
+                    if (legendEnabled && run.color) {
+                        const code = getColorMeta(run.color).code;
+                        ctx.font = `700 ${Math.max(8, Math.floor(cellSize * 0.42))}px Inter, sans-serif`;
+                        ctx.fillText(`${run.count}${code}`, x + cellSize / 2, y + cellSize / 2 + 0.5);
+                    } else {
+                        ctx.font = `700 ${fontSize}px Inter, sans-serif`;
+                        ctx.fillText(String(run.count), x + cellSize / 2, y + cellSize / 2 + 0.5);
+                    }
+                });
+            }
+
+            ctx.strokeStyle = '#0F172A';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(pad + 0.5, pad + 0.5, gridW - 1, gridH - 1);
+        }
+
+        function renderAllCanvases() {
+            const cellSize = calculateCellSize();
+            const pad = coordsEnabled ? 24 : 0;
+
+            if (practiceMode) {
+                renderEncodedCanvas(leftCanvas, leftCtx, pad, cellSize);
+                renderDrawingCanvas(rightCanvas, rightCtx, practiceGrid, pad, cellSize, true);
+            } else {
+                renderDrawingCanvas(leftCanvas, leftCtx, grid, pad, cellSize, false);
+                renderEncodedCanvas(rightCanvas, rightCtx, pad, cellSize);
+            }
+
+            updateInfoPanels();
+        }
+
+        // --- INTERACCIÓ AMB LA GRAELLA EDITABLE ---
+        function getCellFromPointerEvent(e, targetCanvas) {
+            const rect = targetCanvas.getBoundingClientRect();
+            const scaleX = targetCanvas.width / rect.width;
+            const scaleY = targetCanvas.height / rect.height;
+            const pad = coordsEnabled ? 24 : 0;
+            const cellSize = (targetCanvas.width - pad) / cols;
+
+            const px = (e.clientX - rect.left) * scaleX - pad;
+            const py = (e.clientY - rect.top) * scaleY - pad;
+
+            const c = Math.floor(px / cellSize);
+            const r = Math.floor(py / cellSize);
+            if (r >= 0 && r < rows && c >= 0 && c < cols) {
+                return { r, c };
+            }
+            return null;
+        }
+
+        function floodFill(targetGrid, startR, startC, targetColor, replacementColor) {
+            if (targetColor === replacementColor) return;
+            const queue = [[startR, startC]];
+            const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
+            visited[startR][startC] = true;
+
+            while (queue.length > 0) {
+                const [r, c] = queue.shift();
+                targetGrid[r][c] = replacementColor;
+
+                if (mirrorEnabled) {
+                    const mc = cols - 1 - c;
+                    if (targetGrid[r][mc] === targetColor) {
+                        targetGrid[r][mc] = replacementColor;
+                    }
+                }
+
+                const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                for (const [dr, dc] of dirs) {
+                    const nr = r + dr;
+                    const nc = c + dc;
+                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !visited[nr][nc] && targetGrid[nr][nc] === targetColor) {
+                        visited[nr][nc] = true;
+                        queue.push([nr, nc]);
+                    }
+                }
+            }
+        }
+
+        function applyToolAt(r, c, isFirstClick) {
+            const targetGrid = getActiveEditableGrid();
+            if (practiceMode) practiceErrors = null;
+
+            if (activeTool === 'fill') {
+                if (!isFirstClick) return;
+                const targetColor = targetGrid[r][c];
+                if (targetColor === activeColor) return;
+                pushHistory();
+                floodFill(targetGrid, r, c, targetColor, activeColor);
+                renderAllCanvases();
+                return;
+            }
+
+            const newVal = activeTool === 'eraser' ? null : activeColor;
+            const mirrorC = cols - 1 - c;
+            const willChangePrimary = targetGrid[r][c] !== newVal;
+            const willChangeMirror = mirrorEnabled && targetGrid[r][mirrorC] !== newVal;
+
+            if (!willChangePrimary && !willChangeMirror) return;
+
+            if (!strokeChanged) {
+                pushHistory();
+                strokeChanged = true;
+            }
+
+            targetGrid[r][c] = newVal;
+            if (mirrorEnabled) {
+                targetGrid[r][mirrorC] = newVal;
+            }
+            renderAllCanvases();
+        }
+
+        function attachCanvasListeners(canvasEl, isLeft) {
+            canvasEl.addEventListener('pointerdown', (e) => {
+                if ((isLeft && practiceMode) || (!isLeft && !practiceMode)) return;
+                e.preventDefault();
+                canvasEl.setPointerCapture(e.pointerId);
+                isDrawing = true;
+                strokeChanged = false;
+                const cell = getCellFromPointerEvent(e, canvasEl);
+                if (cell) {
+                    applyToolAt(cell.r, cell.c, true);
+                }
+            });
+
+            canvasEl.addEventListener('pointermove', (e) => {
+                if (!isDrawing) return;
+                if ((isLeft && practiceMode) || (!isLeft && !practiceMode)) return;
+                const cell = getCellFromPointerEvent(e, canvasEl);
+                if (cell) {
+                    applyToolAt(cell.r, cell.c, false);
+                }
+            });
+        }
+
+        attachCanvasListeners(leftCanvas, true);
+        attachCanvasListeners(rightCanvas, false);
+
+        window.addEventListener('pointerup', () => {
+            isDrawing = false;
+            strokeChanged = false;
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                toggleHelpModal(false);
+                closeConfirmModal();
+                closeImportModal();
+                return;
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+                if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+                e.preventDefault();
+                undo();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            renderAllCanvases();
+        });
+
+        // --- MOTOR DE CONVERSIÓ D'IMATGES A PIXEL ART ---
+        function triggerImageUpload() {
+            const input = document.getElementById('image-upload-input');
+            input.value = '';
+            input.click();
+        }
+
+        function handleImageFileSelect(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    uploadedSourceImage = img;
+                    document.getElementById('import-orig-preview').src = ev.target.result;
+                    document.getElementById('import-modal').classList.remove('hidden');
+                    updateImportPreview();
+                };
+                img.onerror = () => showToast(t().toastImgError);
+                img.src = ev.target.result;
+            };
+            reader.onerror = () => showToast(t().toastImgError);
+            reader.readAsDataURL(file);
+        }
+
+        function closeImportModal() {
+            document.getElementById('import-modal').classList.add('hidden');
+        }
+
+        function hexToRgb(hex) {
+            const clean = hex.replace('#', '');
+            return {
+                r: parseInt(clean.substring(0, 2), 16),
+                g: parseInt(clean.substring(2, 4), 16),
+                b: parseInt(clean.substring(4, 6), 16)
+            };
+        }
+
+        function rgbToLab(r, g, b) {
+            let rn = r / 255;
+            let gn = g / 255;
+            let bn = b / 255;
+
+            rn = rn > 0.04045 ? Math.pow((rn + 0.055) / 1.055, 2.4) : rn / 12.92;
+            gn = gn > 0.04045 ? Math.pow((gn + 0.055) / 1.055, 2.4) : gn / 12.92;
+            bn = bn > 0.04045 ? Math.pow((bn + 0.055) / 1.055, 2.4) : bn / 12.92;
+
+            const x = (rn * 0.4124564 + gn * 0.3575761 + bn * 0.1804375) / 0.95047;
+            const y = (rn * 0.2126729 + gn * 0.7151522 + bn * 0.0721750) / 1.00000;
+            const z = (rn * 0.0193339 + gn * 0.1191920 + bn * 0.9503041) / 1.08883;
+
+            const fx = x > 0.008856 ? Math.cbrt(x) : (7.787 * x) + 16 / 116;
+            const fy = y > 0.008856 ? Math.cbrt(y) : (7.787 * y) + 16 / 116;
+            const fz = z > 0.008856 ? Math.cbrt(z) : (7.787 * z) + 16 / 116;
+
+            return {
+                L: (116 * fy) - 16,
+                a: 500 * (fx - fy),
+                b: 200 * (fy - fz)
+            };
+        }
+
+        function labDistanceSq(lab1, lab2) {
+            const dL = lab1.L - lab2.L;
+            const da = lab1.a - lab2.a;
+            const db = lab1.b - lab2.b;
+            return dL * dL + da * da + db * db;
+        }
+
+        function findNearestPaletteColorLab(lab, allowedPalette) {
+            let bestHex = allowedPalette[0].hex;
+            let minDist = Infinity;
+            for (const item of allowedPalette) {
+                const dist = labDistanceSq(lab, item.lab);
+                if (dist < minDist) {
+                    minDist = dist;
+                    bestHex = item.hex;
+                }
+            }
+            return bestHex;
+        }
+
+        function isBackgroundPixel(r, g, b, a, whiteThresh) {
+            if (a < 100) return true;
+            const maxC = Math.max(r, g, b);
+            const minC = Math.min(r, g, b);
+            const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            return lum >= whiteThresh && sat < 0.22;
+        }
+
+        function updateImportPreview() {
+            if (!uploadedSourceImage) return;
+
+            const maxColors = parseInt(document.getElementById('import-max-colors').value, 10);
+            const whiteThresh = parseInt(document.getElementById('import-white-thresh').value, 10);
+            const outlineBoost = parseInt(document.getElementById('import-outline-boost').value, 10);
+            const autoCrop = document.getElementById('import-auto-crop').checked;
+            const fitContain = document.getElementById('import-fit-contain').checked;
+
+            document.getElementById('import-max-colors-val').textContent = t().importColorUnit(maxColors);
+            document.getElementById('import-white-thresh-val').textContent = `${whiteThresh}`;
+            document.getElementById('import-outline-val').textContent = t().importOutlineLevels[outlineBoost] || '';
+
+            const maxWorkDim = 480;
+            const scaleWork = Math.min(1, maxWorkDim / Math.max(uploadedSourceImage.width, uploadedSourceImage.height));
+            const workW = Math.max(cols * 4, Math.round(uploadedSourceImage.width * scaleWork));
+            const workH = Math.max(rows * 4, Math.round(uploadedSourceImage.height * scaleWork));
+
+            const srcCanvas = document.createElement('canvas');
+            srcCanvas.width = workW;
+            srcCanvas.height = workH;
+            const sCtx = srcCanvas.getContext('2d');
+            sCtx.fillStyle = '#FFFFFF';
+            sCtx.fillRect(0, 0, workW, workH);
+            sCtx.drawImage(uploadedSourceImage, 0, 0, workW, workH);
+
+            const rawSrc = sCtx.getImageData(0, 0, workW, workH).data;
+
+            let cropX = 0, cropY = 0, cropW = workW, cropH = workH;
+            if (autoCrop) {
+                let minX = workW, minY = workH, maxX = -1, maxY = -1;
+                for (let y = 0; y < workH; y++) {
+                    for (let x = 0; x < workW; x++) {
+                        const i = (y * workW + x) * 4;
+                        if (!isBackgroundPixel(rawSrc[i], rawSrc[i + 1], rawSrc[i + 2], rawSrc[i + 3], whiteThresh)) {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+                if (maxX >= minX && maxY >= minY) {
+                    cropX = minX;
+                    cropY = minY;
+                    cropW = maxX - minX + 1;
+                    cropH = maxY - minY + 1;
+                }
+            }
+
+            const SUB = 4;
+            const superW = cols * SUB;
+            const superH = rows * SUB;
+            const superCanvas = document.createElement('canvas');
+            superCanvas.width = superW;
+            superCanvas.height = superH;
+            const supCtx = superCanvas.getContext('2d');
+
+            supCtx.fillStyle = '#FFFFFF';
+            supCtx.fillRect(0, 0, superW, superH);
+            supCtx.imageSmoothingEnabled = true;
+            supCtx.imageSmoothingQuality = 'medium';
+
+            if (fitContain) {
+                const scale = Math.min(superW / cropW, superH / cropH);
+                const drawW = cropW * scale;
+                const drawH = cropH * scale;
+                const dx = (superW - drawW) / 2;
+                const dy = (superH - drawH) / 2;
+                supCtx.drawImage(srcCanvas, cropX, cropY, cropW, cropH, dx, dy, drawW, drawH);
+            } else {
+                supCtx.drawImage(srcCanvas, cropX, cropY, cropW, cropH, 0, 0, superW, superH);
+            }
+
+            const supData = supCtx.getImageData(0, 0, superW, superH).data;
+            const paletteWithLab = PALETTE_COLORS.map(c => {
+                const rgb = hexToRgb(c.hex);
+                return { ...c, rgb, lab: rgbToLab(rgb.r, rgb.g, rgb.b) };
+            });
+            const blackHex = PALETTE_COLORS[0].hex;
+            const darkMinSamples = [99, 7, 5, 3][outlineBoost] ?? 5;
+
+            const rawMapped = createEmptyGrid(rows, cols);
+            const colorFreq = {};
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    let bgCount = 0;
+                    let darkCount = 0;
+                    const voteMap = {};
+
+                    for (let sy = 0; sy < SUB; sy++) {
+                        for (let sx = 0; sx < SUB; sx++) {
+                            const px = c * SUB + sx;
+                            const py = r * SUB + sy;
+                            const idx = (py * superW + px) * 4;
+                            const pr = supData[idx];
+                            const pg = supData[idx + 1];
+                            const pb = supData[idx + 2];
+                            const pa = supData[idx + 3];
+
+                            if (isBackgroundPixel(pr, pg, pb, pa, whiteThresh)) {
+                                bgCount++;
+                            } else {
+                                const lum = 0.299 * pr + 0.587 * pg + 0.114 * pb;
+                                if (lum < 75) darkCount++;
+                                const hex = findNearestPaletteColorLab(rgbToLab(pr, pg, pb), paletteWithLab);
+                                voteMap[hex] = (voteMap[hex] || 0) + 1;
+                            }
+                        }
+                    }
+
+                    const totalSamples = SUB * SUB;
+                    if (outlineBoost > 0 && darkCount >= darkMinSamples) {
+                        rawMapped[r][c] = blackHex;
+                        colorFreq[blackHex] = (colorFreq[blackHex] || 0) + 1;
+                    } else if (bgCount > totalSamples * 0.55) {
+                        rawMapped[r][c] = null;
+                    } else {
+                        let bestCellHex = null;
+                        let bestVotes = -1;
+                        for (const [hex, votes] of Object.entries(voteMap)) {
+                            if (votes > bestVotes) {
+                                bestVotes = votes;
+                                bestCellHex = hex;
+                            }
+                        }
+                        rawMapped[r][c] = bestCellHex;
+                        if (bestCellHex) {
+                            colorFreq[bestCellHex] = (colorFreq[bestCellHex] || 0) + 1;
+                        }
+                    }
+                }
+            }
+
+            const candidates = Object.entries(colorFreq)
+                .map(([hex, count]) => {
+                    const rgb = hexToRgb(hex);
+                    return { hex, count, rgb, lab: rgbToLab(rgb.r, rgb.g, rgb.b) };
+                })
+                .sort((a, b) => b.count - a.count);
+
+            const selectedPalette = [];
+            if (candidates.length > 0) {
+                selectedPalette.push(candidates[0]);
+                const remaining = candidates.slice(1);
+
+                while (selectedPalette.length < maxColors && remaining.length > 0) {
+                    let bestIdx = 0;
+                    let bestScore = -1;
+                    for (let i = 0; i < remaining.length; i++) {
+                        const cand = remaining[i];
+                        let minDistToSelected = Infinity;
+                        for (const sel of selectedPalette) {
+                            const d = Math.sqrt(labDistanceSq(cand.lab, sel.lab));
+                            if (d < minDistToSelected) minDistToSelected = d;
+                        }
+                        const score = Math.sqrt(cand.count) * Math.pow(minDistToSelected + 10, 1.15);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestIdx = i;
+                        }
+                    }
+                    selectedPalette.push(remaining.splice(bestIdx, 1)[0]);
+                }
+            }
+
+            previewConvertedGrid = createEmptyGrid(rows, cols);
+            if (selectedPalette.length > 0) {
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const currentHex = rawMapped[r][c];
+                        if (!currentHex) {
+                            previewConvertedGrid[r][c] = null;
+                        } else if (selectedPalette.some(tc => tc.hex === currentHex)) {
+                            previewConvertedGrid[r][c] = currentHex;
+                        } else {
+                            const origRgb = hexToRgb(currentHex);
+                            previewConvertedGrid[r][c] = findNearestPaletteColorLab(
+                                rgbToLab(origRgb.r, origRgb.g, origRgb.b),
+                                selectedPalette
+                            );
+                        }
+                    }
+                }
+            }
+
+            const prevCanvas = document.getElementById('import-preview-canvas');
+            const pCell = Math.max(6, Math.floor(176 / Math.max(cols, rows)));
+            prevCanvas.width = cols * pCell;
+            prevCanvas.height = rows * pCell;
+            const pCtx = prevCanvas.getContext('2d');
+
+            pCtx.fillStyle = '#FFFFFF';
+            pCtx.fillRect(0, 0, prevCanvas.width, prevCanvas.height);
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (previewConvertedGrid[r][c]) {
+                        pCtx.fillStyle = previewConvertedGrid[r][c];
+                        pCtx.fillRect(c * pCell, r * pCell, pCell, pCell);
+                    }
+                }
+            }
+
+            pCtx.strokeStyle = '#CBD5E1';
+            pCtx.lineWidth = 1;
+            pCtx.beginPath();
+            for (let c = 1; c < cols; c++) {
+                pCtx.moveTo(c * pCell + 0.5, 0);
+                pCtx.lineTo(c * pCell + 0.5, prevCanvas.height);
+            }
+            for (let r = 1; r < rows; r++) {
+                pCtx.moveTo(0, r * pCell + 0.5);
+                pCtx.lineTo(prevCanvas.width, r * pCell + 0.5);
+            }
+            pCtx.stroke();
+
+            pCtx.strokeStyle = '#0F172A';
+            pCtx.lineWidth = 2;
+            pCtx.strokeRect(0, 0, prevCanvas.width, prevCanvas.height);
+        }
+
+        function applyImportedImage() {
+            if (!previewConvertedGrid) return;
+            if (practiceMode) togglePracticeMode();
+            pushHistory();
+            grid = cloneGrid(previewConvertedGrid);
+            renderAllCanvases();
+            closeImportModal();
+            showToast(t().toastImgApplied);
+        }
+
+        // --- EXPORTACIÓ EN FULL A4 HORITZONTAL (PNG 300 DPI) ---
+        function drawExportGridBlock(ctx, startX, startY, cellSize, mode) {
+            const gridW = cols * cellSize;
+            const gridH = rows * cellSize;
+            const lineThin = Math.max(1.5, cellSize * 0.025);
+            const lineThick = Math.max(4, cellSize * 0.065);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(startX, startY, gridW, gridH);
+
+            if (mode === 'solution') {
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const color = grid[r][c];
+                        if (color) {
+                            ctx.fillStyle = color;
+                            ctx.fillRect(startX + c * cellSize, startY + r * cellSize, cellSize, cellSize);
+                        }
+                    }
+                }
+            }
+
+            ctx.strokeStyle = '#94A3B8';
+            ctx.lineWidth = lineThin;
+            ctx.beginPath();
+            for (let c = 1; c < cols; c++) {
+                const x = startX + c * cellSize;
+                ctx.moveTo(x, startY);
+                ctx.lineTo(x, startY + gridH);
+            }
+            for (let r = 1; r < rows; r++) {
+                const y = startY + r * cellSize;
+                ctx.moveTo(startX, y);
+                ctx.lineTo(startX + gridW, y);
+            }
+            ctx.stroke();
+
+            if (mode === 'encoded') {
+                const fontSize = Math.floor(cellSize * 0.54);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                for (let r = 0; r < rows; r++) {
+                    const runs = computeRowRuns(grid[r]);
+                    const startCol = cols - runs.length;
+
+                    runs.forEach((run, idx) => {
+                        const colPos = startCol + idx;
+                        const x = startX + colPos * cellSize;
+                        const y = startY + r * cellSize;
+
+                        if (run.color) {
+                            ctx.fillStyle = run.color;
+                            ctx.fillRect(x, y, cellSize, cellSize);
+
+                            ctx.strokeStyle = '#94A3B8';
+                            ctx.lineWidth = lineThin;
+                            ctx.strokeRect(x, y, cellSize, cellSize);
+                        }
+
+                        ctx.fillStyle = getContrastTextColor(run.color);
+                        if (legendEnabled && run.color) {
+                            const code = getColorMeta(run.color).code;
+                            ctx.font = `700 ${Math.floor(cellSize * 0.42)}px Inter, system-ui, -apple-system, sans-serif`;
+                            ctx.fillText(`${run.count}${code}`, x + cellSize / 2, y + cellSize / 2 + 1);
+                        } else {
+                            ctx.font = `700 ${fontSize}px Inter, system-ui, -apple-system, sans-serif`;
+                            ctx.fillText(String(run.count), x + cellSize / 2, y + cellSize / 2 + 1);
+                        }
+                    });
+                }
+            }
+
+            ctx.strokeStyle = '#0F172A';
+            ctx.lineWidth = lineThick;
+            ctx.strokeRect(startX, startY, gridW, gridH);
+        }
+
+        async function generateA4Sheet(includeSolution) {
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
+
+            const tr = t();
+            const A4_W = 3508;
+            const A4_H = 2480;
+            const canvas = document.createElement('canvas');
+            canvas.width = A4_W;
+            canvas.height = A4_H;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, A4_W, A4_H);
+
+            const margin = 150;
+            const docTitle = document.getElementById('doc-title').value.trim();
+
+            let headerY = margin;
+            if (docTitle) {
+                ctx.fillStyle = '#0F172A';
+                ctx.font = '800 84px Nunito, system-ui, -apple-system, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.fillText(docTitle, A4_W / 2, headerY);
+                headerY += 125;
+            }
+
+            if (!includeSolution) {
+                ctx.fillStyle = '#334155';
+                ctx.font = '600 40px Inter, system-ui, -apple-system, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillText(tr.exportNameLine, margin, headerY);
+                ctx.textAlign = 'right';
+                ctx.fillText(tr.exportDateLine, A4_W - margin, headerY);
+                headerY += 95;
+            } else {
+                headerY += 35;
+            }
+
+            const stats = getUsedColorStats();
+            const showLegendFooter = legendEnabled && stats.items.length > 0;
+            const bottomMargin = showLegendFooter ? 240 : 140;
+            const gapBetweenGrids = 160;
+            const availW = (A4_W - margin * 2 - gapBetweenGrids) / 2;
+            const availH = A4_H - headerY - bottomMargin;
+
+            const cellSize = Math.floor(Math.min(availW / cols, availH / rows));
+            const singleGridW = cols * cellSize;
+            const singleGridH = rows * cellSize;
+            const totalPairW = singleGridW * 2 + gapBetweenGrids;
+
+            const leftX = (A4_W - totalPairW) / 2;
+            const rightX = leftX + singleGridW + gapBetweenGrids;
+            const topY = headerY + (availH - singleGridH) / 2;
+
+            drawExportGridBlock(ctx, leftX, topY, cellSize, 'encoded');
+            drawExportGridBlock(ctx, rightX, topY, cellSize, includeSolution ? 'solution' : 'blank');
+
+            // Llegenda de colors a la fitxa A4 si està activada
+            if (showLegendFooter) {
+                const legendY = topY + singleGridH + 55;
+                const boxW = 310;
+                const boxH = 68;
+                const gapBox = 24;
+                const totalLegendW = stats.items.length * boxW + (stats.items.length - 1) * gapBox;
+                let curX = Math.max(margin, (A4_W - totalLegendW) / 2);
+
+                stats.items.forEach(item => {
+                    const meta = getColorMeta(item.hex);
+                    const txtCol = getContrastTextColor(item.hex);
+
+                    ctx.fillStyle = '#F8FAFC';
+                    ctx.strokeStyle = '#CBD5E1';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    if (ctx.roundRect) ctx.roundRect(curX, legendY, boxW, boxH, 12);
+                    else ctx.rect(curX, legendY, boxW, boxH);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = item.hex;
+                    ctx.fillRect(curX + 14, legendY + 13, 42, 42);
+                    ctx.strokeStyle = '#64748B';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(curX + 14, legendY + 13, 42, 42);
+
+                    ctx.fillStyle = txtCol;
+                    ctx.font = '800 22px Inter, system-ui, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(meta.code, curX + 35, legendY + 34);
+
+                    ctx.fillStyle = '#0F172A';
+                    ctx.font = '700 26px Inter, system-ui, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(meta.name, curX + 70, legendY + 34);
+
+                    curX += boxW + gapBox;
+                });
+            }
+
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '500 28px Inter, system-ui, -apple-system, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText("CC Sant Francesc d'Assís - Ferreries • Pixel Art", A4_W / 2, A4_H - 55);
+
+            const baseName = docTitle
+                ? docTitle.toLowerCase().replace(/[^a-z0-9àèéíòóúüçñ_-]+/gi, '_')
+                : 'model_pixel_art';
+            const suffix = includeSolution ? tr.fileSuffixSol : tr.fileSuffixSheet;
+
+            const link = document.createElement('a');
+            link.download = `${baseName}_${suffix}_a4.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+
+            showToast(includeSolution ? tr.toastSolExported : tr.toastSheetExported);
+        }
+
+        function exportWorksheetPNG() {
+            generateA4Sheet(false);
+        }
+
+        function exportSolutionPNG() {
+            generateA4Sheet(true);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setLanguage('ca');
+            renderAllCanvases();
+        });
+    </script>
+</body>
+</html>
